@@ -1,3 +1,12 @@
+export type WordlistLanguage = 'fr' | 'en';
+/**
+ * - `lower`: every word in lowercase
+ * - `title`: first letter of every word in uppercase
+ * - `upper`: every word in uppercase
+ * - `random`: each word is independently lowercase or title case (+1 bit per word)
+ */
+export type Capitalization = 'lower' | 'title' | 'upper' | 'random';
+
 export interface RandomPasswordOptions {
   length: number;
   lowercase: boolean;
@@ -16,4 +25,14 @@ export interface RandomPasswordOptions {
   minUppercase: number;
   minDigits: number;
   minSymbols: number;
+}
+
+export interface PassphraseOptions {
+  wordCount: number;
+  language: WordlistLanguage;
+  separator: string;
+  capitalization: Capitalization;
+  includeDigit: boolean;
+  includeSymbol: boolean;
+  symbolSet: string;
 }
