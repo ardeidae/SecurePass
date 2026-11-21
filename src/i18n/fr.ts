@@ -52,4 +52,16 @@ export const fr = {
   'passphrase.separatorInvisible': 'Le séparateur contient un caractère invisible non autorisé.',
   'passphrase.ambiguous':
     "Sans séparateur ni majuscules, des combinaisons de mots différentes peuvent produire le même résultat : l'entropie affichée est une borne supérieure.",
+
+  // Pronounceable messages
+  'pronounceable.digitCountInvalid':
+    'Chiffres : le nombre doit être un entier supérieur ou égal à 1.',
+  'pronounceable.symbolCountInvalid':
+    'Caractères spéciaux : le nombre doit être un entier supérieur ou égal à 1.',
+  'pronounceable.noConsonant': 'Toutes les consonnes sont exclues.',
+  'pronounceable.noVowel': 'Toutes les voyelles sont exclues.',
+  'pronounceable.noDigit': 'Tous les chiffres sont exclus.',
+  'pronounceable.noSymbol': 'Aucun caractère spécial disponible.',
+  'pronounceable.tooManyExtras': (p: { min: number }) =>
+    `Trop de chiffres et de caractères spéciaux : il faut au moins ${p.min} lettres.`,
 } satisfies Record<string, string | ((params: never) => string)>;

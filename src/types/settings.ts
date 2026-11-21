@@ -36,3 +36,18 @@ export interface PassphraseOptions {
   includeSymbol: boolean;
   symbolSet: string;
 }
+
+export interface PronounceableOptions {
+  /** "Pronounceable" box of the random tab: generates syllables instead of random characters. */
+  enabled: boolean;
+  length: number;
+  language: WordlistLanguage;
+  uppercase: boolean;
+  digits: boolean;
+  digitCount: number;
+  symbols: boolean;
+  symbolCount: number;
+  symbolSet: string;
+  /** Letters (case-insensitive), digits or symbols to exclude. */
+  excludeChars: string;
+}
