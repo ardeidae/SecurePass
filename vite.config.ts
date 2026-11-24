@@ -16,6 +16,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     reportCompressedSize: true,
   },
+  worker: { format: 'es' },
   preview: {
     port: 4173,
     strictPort: true,

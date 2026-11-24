@@ -10,3 +10,17 @@
   (<http://www.lexique.org>), distributed under the Creative Commons Attribution-ShareAlike 4.0
   license (CC BY-SA 4.0). Modified: 10 non-ASCII or compound words removed. This derived file is
   redistributed under the same CC BY-SA 4.0 license.
+
+## Dependencies bundled in the build
+
+| Package                                                           | License |
+| ----------------------------------------------------------------- | ------- |
+| `@zxcvbn-ts/core`                                                 | MIT     |
+| `@zxcvbn-ts/language-common`                                      | MIT     |
+| `@zxcvbn-ts/language-en`                                          | MIT     |
+| `@zxcvbn-ts/language-fr`                                          | MIT     |
+| `@zxcvbn-ts/dictionary-compression` (dependency of `language-fr`) | MIT     |
+| `fastest-levenshtein` (dependency of `core`)                      | MIT     |
+
+Development dependencies (Vite, Vitest, Playwright, ESLint, Prettier, TypeScript, axe-core…) are not
+included in the published site.
