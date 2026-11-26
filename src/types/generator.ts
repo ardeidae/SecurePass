@@ -1,3 +1,8 @@
+/** Generation modes, one per tab. Pronounceable passwords are a variant of `random`. */
+export type GeneratorMode = 'random' | 'passphrase';
+
+export const GENERATOR_MODES: readonly GeneratorMode[] = ['random', 'passphrase'];
+
 /** Outcome of a successful generation. */
 export interface GenerationResult {
   /** The generated secret. Never persist or log it. */

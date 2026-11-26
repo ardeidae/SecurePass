@@ -1,3 +1,6 @@
+import type { GeneratorMode } from './generator';
+
+export type ThemePreference = 'light' | 'dark' | 'auto';
 export type WordlistLanguage = 'fr' | 'en';
 /**
  * - `lower`: every word in lowercase
@@ -50,4 +53,21 @@ export interface PronounceableOptions {
   symbolSet: string;
   /** Letters (case-insensitive), digits or symbols to exclude. */
   excludeChars: string;
+}
+
+/**
+ * Version 1 of the schema. New sections are added in a backward-compatible way:
+ * missing sections fall back to their defaults.
+ */
+export const SETTINGS_SCHEMA_VERSION = 1;
+
+export interface Settings {
+  version: typeof SETTINGS_SCHEMA_VERSION;
+  theme: ThemePreference;
+  mode: GeneratorMode;
+  /** Whether the generated value is masked when the application starts. */
+  maskByDefault: boolean;
+  random: RandomPasswordOptions;
+  passphrase: PassphraseOptions;
+  pronounceable: PronounceableOptions;
 }
