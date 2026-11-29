@@ -19,6 +19,7 @@
 | `@zxcvbn-ts/language-common`                                      | MIT     |
 | `@zxcvbn-ts/language-en`                                          | MIT     |
 | `@zxcvbn-ts/language-fr`                                          | MIT     |
+| `lucide`                                                          | ISC     |
 | `@zxcvbn-ts/dictionary-compression` (dependency of `language-fr`) | MIT     |
 | `fastest-levenshtein` (dependency of `core`)                      | MIT     |
 

@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SecurePass – Générateur de mots de passe local et sécurisé</title>
+    <meta
+      name="description"
+      content="Générez des mots de passe, phrases secrètes et mots de passe prononçables robustes, 100 % dans votre navigateur : sans serveur, sans tracking."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="SecurePass – Password generator" />
+    <meta
+      property="og:description"
+      content="Passwords and passphrases generated locally, with no server and no tracking."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Applies the saved theme before first paint. -->
+    <script src="/theme-init.js"></script>
+    <script type="module" src="/src/app/app.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="header.skip">Aller au générateur</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="./"
+          aria-label="SecurePass, accueil"
+          data-i18n-attr="aria-label:header.home"
+        >
+          <img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32" />
+          <span class="brand-name" translate="no">SecurePass</span>
+        </a>
+        <div class="header-actions">
+          <div
+            class="theme-switch"
+            role="radiogroup"
+            aria-label="Thème"
+            data-i18n-attr="aria-label:theme.group"
+          >
+            <button
+              type="button"
+              role="radio"
+              class="theme-option"
+              data-theme-value="light"
+              aria-checked="false"
+              title="Thème clair"
+              data-i18n-attr="title:theme.lightTitle"
+            >
+              <span class="icon" data-icon="sun" aria-hidden="true"></span>
+              <span class="visually-hidden" data-i18n="theme.light">Clair</span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              class="theme-option"
+              data-theme-value="dark"
+              aria-checked="false"
+              title="Thème sombre"
+              data-i18n-attr="title:theme.darkTitle"
+            >
+              <span class="icon" data-icon="moon" aria-hidden="true"></span>
+              <span class="visually-hidden" data-i18n="theme.dark">Sombre</span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              class="theme-option"
+              data-theme-value="auto"
+              aria-checked="true"
+              title="Thème automatique (système)"
+              data-i18n-attr="title:theme.autoTitle"
+            >
+              <span class="icon" data-icon="monitor" aria-hidden="true"></span>
+              <span class="visually-hidden" data-i18n="theme.auto">Automatique</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="button button-ghost"
+            id="privacy-open"
+            aria-haspopup="dialog"
+          >
+            <span class="icon" data-icon="shield-check" aria-hidden="true"></span>
+            <span class="sr-only-sm" data-i18n="privacy.open">Confidentialité</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container main" tabindex="-1">
+      <h1 class="page-title" data-i18n="page.title">Générateur de mots de passe</h1>
+      <p class="page-lead" data-i18n="page.lead">
+        100 % local&nbsp;: rien n'est envoyé, rien n'est enregistré.
+      </p>
+
+      <div class="layout">
+        <section class="card generator-card" aria-labelledby="generator-title">
+          <h2 id="generator-title" class="visually-hidden" data-i18n="result.heading">Résultat</h2>
+
+          <div
+            class="mode-tabs"
+            role="tablist"
+            aria-label="Mode de génération"
+            data-i18n-attr="aria-label:tabs.label"
+          >
+            <button
+              type="button"
+              role="tab"
+              class="mode-tab"
+              id="tab-random"
+              data-mode="random"
+              aria-controls="panel-random"
+              aria-selected="true"
+            >
+              <span class="icon" data-icon="dices" aria-hidden="true"></span>
+              <span data-i18n="tabs.random">Aléatoire</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="mode-tab"
+              id="tab-passphrase"
+              data-mode="passphrase"
+              aria-controls="panel-passphrase"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <span class="icon" data-icon="whole-word" aria-hidden="true"></span>
+              <span data-i18n="tabs.passphrase">Phrase secrète</span>
+            </button>
+          </div>
+
+          <div class="secret-box" id="secret-box">
+            <output
+              id="secret-output"
+              class="secret-output"
+              aria-label="Mot de passe généré"
+              data-state="empty"
+              data-i18n-dynamic
+            ></output>
+            <div class="secret-actions">
+              <button
+                type="button"
+                class="icon-button"
+                id="toggle-visibility"
+                aria-pressed="false"
+                aria-label="Masquer le mot de passe"
+                title="Masquer"
+                data-i18n-dynamic
+              >
+                <span class="icon" data-icon="eye-off" aria-hidden="true"></span>
+              </button>
+              <button
+                type="button"
+                class="icon-button"
+                id="clear-secret"
+                aria-label="Effacer le mot de passe"
+                title="Effacer"
+                data-i18n-attr="aria-label:display.clear;title:action.clear"
+              >
+                <span class="icon" data-icon="eraser" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="primary-actions">
+            <button type="button" class="button button-primary" id="copy-secret">
+              <span class="icon" data-icon="copy" aria-hidden="true"></span>
+              <span class="button-label" data-i18n="action.copy">Copier</span>
+            </button>
+            <button type="button" class="button button-secondary" id="regenerate">
+              <span class="icon" data-icon="refresh-cw" aria-hidden="true"></span>
+              <span class="button-label" data-i18n="action.generate">Générer</span>
+            </button>
+          </div>
+
+          <div id="config-errors" class="alert alert-error" role="alert" hidden></div>
+          <ul id="config-warnings" class="alert alert-warning" hidden></ul>
+
+          <div class="strength" id="strength">
+            <div class="metric">
+              <div class="metric-head">
+                <span class="metric-title" data-i18n="entropy.title">Entropie théorique</span>
+                <span class="metric-value" id="entropy-value">–</span>
+              </div>
+              <div class="meter" aria-hidden="true">
+                <span class="meter-fill" id="entropy-meter"></span>
+              </div>
+              <p class="metric-help" data-i18n="entropy.help">
+                Calculée sur l'espace de génération réel (contraintes comprises). Elle décrit le
+                générateur, pas une garantie de résistance.
+              </p>
+            </div>
+            <div class="metric">
+              <div class="metric-head">
+                <span class="metric-title"
+                  ><span data-i18n="strength.title">Estimation de solidité</span>
+                  <small translate="no"
+                    >(<a
+                      href="https://github.com/zxcvbn-ts/zxcvbn"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Projet zxcvbn-ts sur GitHub"
+                      data-i18n-attr="title:strength.zxcvbnLink"
+                      >zxcvbn<span class="visually-hidden" data-i18n="link.newTab">
+                        (nouvel onglet)</span
+                      ></a
+                    >)</small
+                  ></span
+                >
+                <span class="metric-value" id="strength-label">–</span>
+              </div>
+              <div class="segments" id="strength-segments" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p class="metric-help" id="strength-detail" data-i18n-dynamic>
+                Analyse locale en cours de chargement…
+              </p>
+              <ul class="feedback" id="strength-feedback" hidden></ul>
+            </div>
+          </div>
+
+          <div class="callout" id="pronounceable-note" hidden>
+            <span class="icon" data-icon="triangle-alert" aria-hidden="true"></span>
+            <p>
+              <strong data-i18n="note.title">Mode expérimental.</strong>
+              <span data-i18n="note.body"
+                >Un mot de passe prononçable est plus facile à retenir mais possède beaucoup moins
+                d'entropie qu'un mot de passe aléatoire de même longueur. Préférez une phrase
+                secrète pour un secret mémorisable.</span
+              >
+            </p>
+          </div>
+        </section>
+
+        <section class="card settings-card" aria-labelledby="settings-title">
+          <h2 id="settings-title" class="card-title">
+            <span class="icon" data-icon="sliders-horizontal" aria-hidden="true"></span>
+            <span data-i18n="settings.title">Réglages</span>
+          </h2>
+
+          <!-- Random password -->
+          <div class="panel" role="tabpanel" id="panel-random" aria-labelledby="tab-random">
+            <div class="style-switch">
+              <label class="check"
+                ><input type="checkbox" data-setting="pronounceable.enabled" />
+                <span data-i18n="random.pronounceable">Prononçable</span></label
+              >
+              <p class="hint" data-i18n="random.pronounceableHint">
+                Syllabes faciles à lire et à dicter (expérimental, moins d'entropie à longueur
+                égale).
+              </p>
+            </div>
+
+            <div
+              class="panel-group"
+              id="random-classic-options"
+              data-hide-if="pronounceable.enabled"
+            >
+              <div class="field">
+                <div class="field-row">
+                  <label for="random-length" data-i18n="settings.length">Longueur</label>
+                  <input
+                    class="number-input"
+                    id="random-length"
+                    type="number"
+                    inputmode="numeric"
+                    min="8"
+                    max="128"
+                    step="1"
+                    data-setting="random.length"
+                  />
+                </div>
+                <input
+                  class="range"
+                  type="range"
+                  min="8"
+                  max="128"
+                  step="1"
+                  data-setting="random.length"
+                  aria-label="Longueur (curseur)"
+                  data-i18n-attr="aria-label:settings.lengthSlider"
+                />
+              </div>
+
+              <fieldset class="field-group">
+                <legend data-i18n="settings.characters">Caractères</legend>
+                <div class="category-row">
+                  <label class="check"
+                    ><input type="checkbox" data-setting="random.lowercase" />
+                    <span data-i18n="category.lowercase">Minuscules</span> <code>a-z</code></label
+                  >
+                  <label class="min-field"
+                    ><span data-i18n="settings.min">min.</span
+                    ><input
+                      class="number-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="128"
+                      data-setting="random.minLowercase"
+                      data-depends="random.lowercase"
+                      aria-label="Nombre minimum de minuscules"
+                      data-i18n-attr="aria-label:random.minLowercase"
+                  /></label>
+                </div>
+                <div class="category-row">
+                  <label class="check"
+                    ><input type="checkbox" data-setting="random.uppercase" />
+                    <span data-i18n="category.uppercase">Majuscules</span> <code>A-Z</code></label
+                  >
+                  <label class="min-field"
+                    ><span data-i18n="settings.min">min.</span
+                    ><input
+                      class="number-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="128"
+                      data-setting="random.minUppercase"
+                      data-depends="random.uppercase"
+                      aria-label="Nombre minimum de majuscules"
+                      data-i18n-attr="aria-label:random.minUppercase"
+                  /></label>
+                </div>
+                <div class="category-row">
+                  <label class="check"
+                    ><input type="checkbox" data-setting="random.digits" />
+                    <span data-i18n="category.digits">Chiffres</span> <code>0-9</code></label
+                  >
+                  <label class="min-field"
+                    ><span data-i18n="settings.min">min.</span
+                    ><input
+                      class="number-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="128"
+                      data-setting="random.minDigits"
+                      data-depends="random.digits"
+                      aria-label="Nombre minimum de chiffres"
+                      data-i18n-attr="aria-label:random.minDigits"
+                  /></label>
+                </div>
+                <div class="category-row">
+                  <label class="check"
+                    ><input type="checkbox" data-setting="random.symbols" />
+                    <span data-i18n="category.symbols">Caractères spéciaux</span>
+                    <code>!@#…</code></label
+                  >
+                  <label class="min-field"
+                    ><span data-i18n="settings.min">min.</span
+                    ><input
+                      class="number-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="128"
+                      data-setting="random.minSymbols"
+                      data-depends="random.symbols"
+                      aria-label="Nombre minimum de caractères spéciaux"
+                      data-i18n-attr="aria-label:random.minSymbols"
+                  /></label>
+                </div>
+                <label class="check"
+                  ><input type="checkbox" data-setting="random.excludeAmbiguous" />
+                  <span data-i18n="random.excludeAmbiguous">Exclure les caractères ambigus</span>
+                  <code>0 O 1 l I 5 S 8 B</code></label
+                >
+              </fieldset>
+
+              <details class="advanced">
+                <summary>
+                  <span class="icon" data-icon="chevron-down" aria-hidden="true"></span
+                  ><span data-i18n="settings.advanced">Options avancées</span>
+                </summary>
+                <div class="advanced-body">
+                  <div class="field">
+                    <label for="random-symbol-set" data-i18n="random.symbolSet"
+                      >Caractères spéciaux autorisés</label
+                    >
+                    <input
+                      class="text-input mono"
+                      id="random-symbol-set"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="64"
+                      data-setting="random.symbolSet"
+                      data-depends="random.symbols"
+                      aria-describedby="random-symbol-help"
+                    />
+                    <p class="hint" id="random-symbol-help" data-i18n="random.symbolHelp">
+                      Symboles uniquement : les lettres et chiffres, même accentués, sont refusés.
+                      Ils comptent pour le minimum de caractères spéciaux.
+                    </p>
+                  </div>
+                  <div class="field">
+                    <label for="random-exclude" data-i18n="random.exclude"
+                      >Caractères à exclure</label
+                    >
+                    <input
+                      class="text-input mono"
+                      id="random-exclude"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="256"
+                      data-setting="random.excludeChars"
+                      aria-describedby="random-exclude-help"
+                    />
+                    <p class="hint" id="random-exclude-help" data-i18n="random.excludeHelp">
+                      Sensible à la casse : exclure « a » ne retire pas « A ». L'exclusion
+                      s'applique à toutes les catégories, y compris les caractères spéciaux et
+                      l'alphabet personnalisé.
+                    </p>
+                  </div>
+                  <label class="check"
+                    ><input type="checkbox" data-setting="random.useCustomAlphabet" />
+                    <span data-i18n="random.useCustom"
+                      >Ajouter un alphabet personnalisé</span
+                    ></label
+                  >
+                  <div class="field">
+                    <label for="random-custom" data-i18n="category.custom"
+                      >Alphabet personnalisé</label
+                    >
+                    <input
+                      class="text-input mono"
+                      id="random-custom"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="256"
+                      data-setting="random.customAlphabet"
+                      data-depends="random.useCustomAlphabet"
+                      aria-describedby="random-custom-help"
+                    />
+                    <p class="hint" id="random-custom-help" data-i18n="random.customHelp">
+                      Ajoute des caractères au tirage, par exemple des lettres accentuées (é ñ) ou,
+                      toutes catégories décochées, un jeu restreint (0123456789abcdef). Sans minimum
+                      : ces caractères ne comptent dans aucune catégorie et leur présence n'est pas
+                      garantie. Les caractères non ASCII peuvent être refusés par certains services.
+                    </p>
+                  </div>
+                </div>
+              </details>
+
+              <div class="pool" id="random-pool">
+                <p class="pool-summary">
+                  <strong data-i18n="pool.title">Jeu de caractères utilisé :</strong>
+                  <span id="random-pool-summary">–</span>
+                </p>
+                <p class="pool-chars" id="random-pool-chars"></p>
+              </div>
+            </div>
+
+            <div
+              class="panel-group"
+              id="random-pronounceable-options"
+              data-show-if="pronounceable.enabled"
+              hidden
+            >
+              <div class="field">
+                <div class="field-row">
+                  <label for="pronounceable-length" data-i18n="settings.length">Longueur</label>
+                  <input
+                    class="number-input"
+                    id="pronounceable-length"
+                    type="number"
+                    inputmode="numeric"
+                    min="8"
+                    max="64"
+                    step="1"
+                    data-setting="pronounceable.length"
+                  />
+                </div>
+                <input
+                  class="range"
+                  type="range"
+                  min="8"
+                  max="64"
+                  step="1"
+                  data-setting="pronounceable.length"
+                  aria-label="Longueur (curseur)"
+                  data-i18n-attr="aria-label:settings.lengthSlider"
+                />
+              </div>
+              <div class="field">
+                <label for="pronounceable-language" data-i18n="pronounceable.language"
+                  >Sonorités</label
+                >
+                <select
+                  class="select"
+                  id="pronounceable-language"
+                  data-setting="pronounceable.language"
+                >
+                  <option value="fr" data-i18n="lang.fr">Français</option>
+                  <option value="en" data-i18n="lang.en">Anglais</option>
+                </select>
+              </div>
+              <fieldset class="field-group">
+                <legend data-i18n="settings.characters">Caractères</legend>
+                <label class="check"
+                  ><input type="checkbox" data-setting="pronounceable.uppercase" />
+                  <span data-i18n="pronounceable.uppercase">Majuscules (au moins une)</span></label
+                >
+                <div class="category-row">
+                  <label class="check"
+                    ><input type="checkbox" data-setting="pronounceable.digits" />
+                    <span data-i18n="category.digits">Chiffres</span></label
+                  >
+                  <label class="min-field"
+                    ><span data-i18n="settings.count">nombre</span
+                    ><input
+                      class="number-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="32"
+                      data-setting="pronounceable.digitCount"
+                      data-depends="pronounceable.digits"
+                      aria-label="Nombre de chiffres"
+                      data-i18n-attr="aria-label:pronounceable.digitCount"
+                  /></label>
+                </div>
+                <div class="category-row">
+                  <label class="check"
+                    ><input type="checkbox" data-setting="pronounceable.symbols" />
+                    <span data-i18n="category.symbols">Caractères spéciaux</span></label
+                  >
+                  <label class="min-field"
+                    ><span data-i18n="settings.count">nombre</span
+                    ><input
+                      class="number-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="32"
+                      data-setting="pronounceable.symbolCount"
+                      data-depends="pronounceable.symbols"
+                      aria-label="Nombre de caractères spéciaux"
+                      data-i18n-attr="aria-label:pronounceable.symbolCount"
+                  /></label>
+                </div>
+              </fieldset>
+              <details class="advanced">
+                <summary>
+                  <span class="icon" data-icon="chevron-down" aria-hidden="true"></span
+                  ><span data-i18n="settings.advanced">Options avancées</span>
+                </summary>
+                <div class="advanced-body">
+                  <div class="field">
+                    <label for="pronounceable-symbol-set" data-i18n="settings.symbolSetPossible"
+                      >Caractères spéciaux possibles</label
+                    >
+                    <input
+                      class="text-input mono"
+                      id="pronounceable-symbol-set"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="64"
+                      data-setting="pronounceable.symbolSet"
+                      data-depends="pronounceable.symbols"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="pronounceable-exclude" data-i18n="pronounceable.exclude"
+                      >Lettres ou caractères à exclure</label
+                    >
+                    <input
+                      class="text-input mono"
+                      id="pronounceable-exclude"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="256"
+                      data-setting="pronounceable.excludeChars"
+                      aria-describedby="pronounceable-exclude-help"
+                    />
+                    <p
+                      class="hint"
+                      id="pronounceable-exclude-help"
+                      data-i18n="pronounceable.excludeHelp"
+                    >
+                      Insensible à la casse pour les lettres : exclure « a » retire aussi « A ».
+                    </p>
+                  </div>
+                  <p class="hint" data-i18n="pronounceable.help">
+                    Les syllabes alternent consonne et voyelle. Les chiffres et caractères spéciaux
+                    sont insérés entre les syllabes. Le nombre indiqué est exact.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Passphrase -->
+          <div
+            class="panel"
+            role="tabpanel"
+            id="panel-passphrase"
+            aria-labelledby="tab-passphrase"
+            hidden
+          >
+            <div class="field">
+              <div class="field-row">
+                <label for="passphrase-words" data-i18n="settings.words">Nombre de mots</label>
+                <input
+                  class="number-input"
+                  id="passphrase-words"
+                  type="number"
+                  inputmode="numeric"
+                  min="3"
+                  max="15"
+                  step="1"
+                  data-setting="passphrase.wordCount"
+                />
+              </div>
+              <input
+                class="range"
+                type="range"
+                min="3"
+                max="15"
+                step="1"
+                data-setting="passphrase.wordCount"
+                aria-label="Nombre de mots (curseur)"
+                data-i18n-attr="aria-label:settings.wordsSlider"
+              />
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="passphrase-language" data-i18n="settings.dictionary"
+                  >Langue du dictionnaire</label
+                >
+                <select class="select" id="passphrase-language" data-setting="passphrase.language">
+                  <option value="fr" data-i18n="lang.fr">Français</option>
+                  <option value="en" data-i18n="lang.enEff">Anglais (EFF)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="passphrase-capitalization" data-i18n="passphrase.capitalization"
+                  >Capitalisation</label
+                >
+                <select
+                  class="select"
+                  id="passphrase-capitalization"
+                  data-setting="passphrase.capitalization"
+                >
+                  <option value="lower" data-i18n="capitalization.lower">Tout en minuscules</option>
+                  <option value="title" data-i18n="capitalization.title">
+                    Première lettre en majuscule
+                  </option>
+                  <option value="upper" data-i18n="capitalization.upper">Tout en majuscules</option>
+                  <option value="random" data-i18n="capitalization.random">
+                    Aléatoire (par mot)
+                  </option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="passphrase-separator-preset" data-i18n="passphrase.separator"
+                  >Séparateur</label
+                >
+                <select class="select" id="passphrase-separator-preset">
+                  <option value="-" data-i18n="separator.dash">Tiret (-)</option>
+                  <option value="_" data-i18n="separator.underscore">Underscore (_)</option>
+                  <option value="." data-i18n="separator.dot">Point (.)</option>
+                  <option value=" " data-i18n="separator.space">Espace</option>
+                  <option value="" data-i18n="separator.none">Aucun</option>
+                  <option value="custom" data-i18n="separator.custom">Personnalisé…</option>
+                </select>
+              </div>
+              <div class="field" id="passphrase-separator-custom-field" hidden>
+                <label for="passphrase-separator" data-i18n="passphrase.customSeparator"
+                  >Séparateur personnalisé</label
+                >
+                <input
+                  class="text-input mono"
+                  id="passphrase-separator"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  maxlength="3"
+                  data-setting="passphrase.separator"
+                />
+              </div>
+            </div>
+            <fieldset class="field-group">
+              <legend data-i18n="passphrase.additions">Ajouts</legend>
+              <label class="check"
+                ><input type="checkbox" data-setting="passphrase.includeDigit" />
+                <span data-i18n="passphrase.addDigit">Ajouter un chiffre</span></label
+              >
+              <label class="check"
+                ><input type="checkbox" data-setting="passphrase.includeSymbol" />
+                <span data-i18n="passphrase.addSymbol">Ajouter un caractère spécial</span></label
+              >
+            </fieldset>
+            <details class="advanced">
+              <summary>
+                <span class="icon" data-icon="chevron-down" aria-hidden="true"></span
+                ><span data-i18n="settings.advanced">Options avancées</span>
+              </summary>
+              <div class="advanced-body">
+                <div class="field">
+                  <label for="passphrase-symbol-set" data-i18n="settings.symbolSetPossible"
+                    >Caractères spéciaux possibles</label
+                  >
+                  <input
+                    class="text-input mono"
+                    id="passphrase-symbol-set"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="64"
+                    data-setting="passphrase.symbolSet"
+                    data-depends="passphrase.includeSymbol"
+                  />
+                </div>
+                <p class="hint" data-i18n="passphrase.help">
+                  Dictionnaires embarqués : EFF Large Wordlist (anglais) et yafrdw (français),
+                  environ 7&nbsp;770 mots chacun, soit ≈&nbsp;12,9 bits par mot.
+                </p>
+              </div>
+            </details>
+          </div>
+
+          <fieldset class="field-group preferences">
+            <legend data-i18n="prefs.title">Préférences</legend>
+            <label class="check"
+              ><input type="checkbox" data-setting="maskByDefault" />
+              <span data-i18n="prefs.mask">Masquer le résultat au démarrage</span></label
+            >
+            <button type="button" class="button button-ghost button-small" id="reset-settings">
+              <span class="icon" data-icon="rotate-ccw" aria-hidden="true"></span>
+              <span data-i18n="prefs.reset">Réinitialiser les réglages</span>
+            </button>
+          </fieldset>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          <span class="icon" data-icon="lock" aria-hidden="true"></span>
+          <span data-i18n="footer.local"
+            >Généré dans votre navigateur avec la Web Crypto API. Aucune donnée ne quitte votre
+            appareil.</span
+          >
+        </p>
+        <p>
+          <span data-i18n="footer.license">Logiciel libre sous licence MIT.</span>
+          <a href="https://github.com/ardeidae/SecurePass" target="_blank" rel="noopener noreferrer"
+            ><span data-i18n="footer.source">Code source</span
+            ><span class="visually-hidden" data-i18n="link.newTab"> (nouvel onglet)</span></a
+          >
+        </p>
+      </div>
+    </footer>
+
+    <dialog class="dialog" id="privacy-dialog" aria-labelledby="privacy-title">
+      <div class="dialog-header">
+        <h2 id="privacy-title" data-i18n="privacy.title">Confidentialité et sécurité</h2>
+        <button
+          type="button"
+          class="icon-button"
+          id="privacy-close"
+          aria-label="Fermer"
+          data-i18n-attr="aria-label:action.close"
+        >
+          <span class="icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <h3 data-i18n="privacy.does">Ce que fait l'application</h3>
+        <ul>
+          <li data-i18n="privacy.does1">
+            Tout est calculé dans votre navigateur. Il n’y a ni serveur applicatif, ni API distante.
+          </li>
+          <li data-i18n="privacy.does2">
+            L’aléa provient exclusivement de <code>crypto.getRandomValues()</code> (Web Crypto API),
+            avec un tirage sans biais.
+          </li>
+          <li data-i18n="privacy.does3">
+            Aucun mot de passe n’est enregistré : ni stockage local, ni historique, ni journal.
+          </li>
+          <li data-i18n="privacy.does4">
+            Seuls vos réglages (longueur, options, thème…) sont conservés dans le stockage local de
+            votre navigateur.
+          </li>
+          <li data-i18n="privacy.does5">
+            Aucun cookie, aucune mesure d’audience, aucun traceur, aucune télémétrie.
+          </li>
+        </ul>
+        <h3 data-i18n="privacy.limits">Limites à connaître</h3>
+        <ul>
+          <li data-i18n="privacy.limit1">
+            Le masquage (••••) évite seulement les regards par-dessus l’épaule. Il ne protège pas
+            contre une capture d’écran, un logiciel espion ou une extension malveillante.
+          </li>
+          <li data-i18n="privacy.limit2">
+            Le presse-papiers est accessible aux autres applications et peut être synchronisé ou
+            historisé par le système. Collez puis effacez-le rapidement.
+          </li>
+          <li data-i18n="privacy.limit3">
+            JavaScript ne permet pas d’effacer de façon garantie une valeur de la mémoire :
+            l’effacement retire le mot de passe de l’application, sans garantie au niveau du moteur.
+          </li>
+          <li data-i18n="privacy.limit4">
+            L’entropie et l’estimation de solidité sont des indicateurs, pas des garanties. Les
+            durées de cassage sont indicatives.
+          </li>
+          <li data-i18n="privacy.limit5">
+            Un appareil compromis compromet tout secret qui y est généré ou affiché.
+          </li>
+        </ul>
+      </div>
+    </dialog>
+
+    <div
+      class="toast-region"
+      id="toast-region"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+  </body>
+</html>

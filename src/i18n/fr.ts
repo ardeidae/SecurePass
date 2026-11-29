@@ -1,11 +1,205 @@
-/** French messages. */
+/**
+ * French messages.
+ *
+ * Static texts of index.html are written in French in the page itself and must
+ * match this catalogue (checked by tests/unit/i18n.test.ts). Inline markup is
+ * limited to **bold** and `code`, rendered with DOM nodes (never as HTML).
+ */
+const NBSP = '\u00a0';
+
 export const fr = {
+  // Document
+  'meta.title': 'SecurePass – Générateur de mots de passe local et sécurisé',
+  'meta.description':
+    'Générez des mots de passe, phrases secrètes et mots de passe prononçables robustes, 100 % dans votre navigateur : sans serveur, sans tracking.',
+
+  // Header
+  'header.skip': 'Aller au générateur',
+  'header.home': 'SecurePass, accueil',
+  'theme.group': 'Thème',
+  'theme.light': 'Clair',
+  'theme.lightTitle': 'Thème clair',
+  'theme.dark': 'Sombre',
+  'theme.darkTitle': 'Thème sombre',
+  'theme.auto': 'Automatique',
+  'theme.autoTitle': 'Thème automatique (système)',
+  'privacy.open': 'Confidentialité',
+
+  // Page
+  'page.title': 'Générateur de mots de passe',
+  'page.lead': `100 % local${NBSP}: rien n'est envoyé, rien n'est enregistré.`,
+  'result.heading': 'Résultat',
+  'tabs.label': 'Mode de génération',
+  'tabs.random': 'Aléatoire',
+  'tabs.passphrase': 'Phrase secrète',
+
+  // Result
+  'action.show': 'Afficher',
+  'action.hide': 'Masquer',
+  'action.clear': 'Effacer',
+  'action.copy': 'Copier',
+  'action.copied': 'Copié',
+  'action.generate': 'Générer',
+  'action.close': 'Fermer',
+  'display.empty': 'Aucun mot de passe',
+  'display.emptyLabel': 'Aucun mot de passe généré',
+  'display.generated': 'Mot de passe généré',
+  'display.masked': (p: { count: number }) => `Mot de passe masqué, ${p.count} caractères`,
+  'display.show': 'Afficher le mot de passe',
+  'display.hide': 'Masquer le mot de passe',
+  'display.clear': 'Effacer le mot de passe',
+  'errors.title': 'Configuration impossible :',
+  'errors.generation': 'La génération a échoué (ressource indisponible).',
+
+  // Entropy and strength
+  'entropy.title': 'Entropie théorique',
+  'entropy.help':
+    "Calculée sur l'espace de génération réel (contraintes comprises). Elle décrit le générateur, pas une garantie de résistance.",
+  'entropy.value': (p: { bits: string; level: string }) => `≈ ${p.bits} bits · ${p.level}`,
+  'entropy.level.very-weak': 'Très faible',
+  'entropy.level.weak': 'Faible',
+  'entropy.level.fair': 'Correcte',
+  'entropy.level.strong': 'Élevée',
+  'entropy.level.very-strong': 'Très élevée',
+  'strength.title': 'Estimation de solidité',
+  'strength.zxcvbnLink': 'Projet zxcvbn-ts sur GitHub',
+  'link.newTab': ' (nouvel onglet)',
+  'strength.pending': 'Analyse…',
+  'strength.pendingDetail': 'Analyse locale en cours…',
+  'strength.unavailable': 'Estimation indisponible.',
+  'strength.empty': 'Générez un mot de passe pour obtenir une estimation.',
+  'strength.guessesBefore': 'Environ 10',
+  'strength.guessesAfter': (p: { time: string }) =>
+    ` essais estimés. Attaque hors ligne sur un hachage lent : ${p.time} (indicatif, sans garantie).`,
+  'score.0': 'Faible',
+  'score.1': 'Moyen',
+  'score.2': 'Bon',
+  'score.3': 'Fort',
+  'score.4': 'Excellent',
+  'note.title': 'Mode expérimental.',
+  'note.body':
+    "Un mot de passe prononçable est plus facile à retenir mais possède beaucoup moins d'entropie qu'un mot de passe aléatoire de même longueur. Préférez une phrase secrète pour un secret mémorisable.",
+
+  // Settings: common
+  'settings.title': 'Réglages',
+  'settings.length': 'Longueur',
+  'settings.lengthSlider': 'Longueur (curseur)',
+  'settings.characters': 'Caractères',
+  'settings.advanced': 'Options avancées',
+  'settings.min': 'min.',
+  'settings.count': 'nombre',
+  'settings.symbolSetPossible': 'Caractères spéciaux possibles',
+  'settings.words': 'Nombre de mots',
+  'settings.wordsSlider': 'Nombre de mots (curseur)',
+  'settings.dictionary': 'Langue du dictionnaire',
+  'lang.fr': 'Français',
+  'lang.en': 'Anglais',
+  'lang.enEff': 'Anglais (EFF)',
+  'separator.dash': 'Tiret (-)',
+  'separator.underscore': 'Underscore (_)',
+  'separator.dot': 'Point (.)',
+  'separator.space': 'Espace',
+  'separator.none': 'Aucun',
+  'separator.custom': 'Personnalisé…',
+
   // Categories
   'category.lowercase': 'Minuscules',
   'category.uppercase': 'Majuscules',
   'category.digits': 'Chiffres',
   'category.symbols': 'Caractères spéciaux',
   'category.custom': 'Alphabet personnalisé',
+
+  // Random
+  'random.pronounceable': 'Prononçable',
+  'random.pronounceableHint':
+    "Syllabes faciles à lire et à dicter (expérimental, moins d'entropie à longueur égale).",
+  'random.minLowercase': 'Nombre minimum de minuscules',
+  'random.minUppercase': 'Nombre minimum de majuscules',
+  'random.minDigits': 'Nombre minimum de chiffres',
+  'random.minSymbols': 'Nombre minimum de caractères spéciaux',
+  'random.excludeAmbiguous': 'Exclure les caractères ambigus',
+  'random.symbolSet': 'Caractères spéciaux autorisés',
+  'random.symbolHelp':
+    'Symboles uniquement : les lettres et chiffres, même accentués, sont refusés. Ils comptent pour le minimum de caractères spéciaux.',
+  'random.exclude': 'Caractères à exclure',
+  'random.excludeHelp':
+    "Sensible à la casse : exclure « a » ne retire pas « A ». L'exclusion s'applique à toutes les catégories, y compris les caractères spéciaux et l'alphabet personnalisé.",
+  'random.useCustom': 'Ajouter un alphabet personnalisé',
+  'random.customHelp':
+    "Ajoute des caractères au tirage, par exemple des lettres accentuées (é ñ) ou, toutes catégories décochées, un jeu restreint (0123456789abcdef). Sans minimum : ces caractères ne comptent dans aucune catégorie et leur présence n'est pas garantie. Les caractères non ASCII peuvent être refusés par certains services.",
+  'pool.title': 'Jeu de caractères utilisé :',
+  'pool.none': 'aucun (configuration impossible)',
+  'pool.summary': (p: { size: number; details: string }) =>
+    `${p.size} ${p.size > 1 ? 'caractères' : 'caractère'} (${p.details})`,
+  'pool.short.lowercase': 'minuscules',
+  'pool.short.uppercase': 'majuscules',
+  'pool.short.digits': 'chiffres',
+  'pool.short.symbols': 'spéciaux',
+  'pool.short.custom': 'personnalisés',
+
+  // Pronounceable
+  'pronounceable.language': 'Sonorités',
+  'pronounceable.uppercase': 'Majuscules (au moins une)',
+  'pronounceable.digitCount': 'Nombre de chiffres',
+  'pronounceable.symbolCount': 'Nombre de caractères spéciaux',
+  'pronounceable.exclude': 'Lettres ou caractères à exclure',
+  'pronounceable.excludeHelp':
+    'Insensible à la casse pour les lettres : exclure « a » retire aussi « A ».',
+  'pronounceable.help':
+    'Les syllabes alternent consonne et voyelle. Les chiffres et caractères spéciaux sont insérés entre les syllabes. Le nombre indiqué est exact.',
+
+  // Passphrase
+  'passphrase.capitalization': 'Capitalisation',
+  'capitalization.lower': 'Tout en minuscules',
+  'capitalization.title': 'Première lettre en majuscule',
+  'capitalization.upper': 'Tout en majuscules',
+  'capitalization.random': 'Aléatoire (par mot)',
+  'passphrase.separator': 'Séparateur',
+  'passphrase.customSeparator': 'Séparateur personnalisé',
+  'passphrase.additions': 'Ajouts',
+  'passphrase.addDigit': 'Ajouter un chiffre',
+  'passphrase.addSymbol': 'Ajouter un caractère spécial',
+  'passphrase.help': `Dictionnaires embarqués : EFF Large Wordlist (anglais) et yafrdw (français), environ 7${NBSP}770 mots chacun, soit ≈${NBSP}12,9 bits par mot.`,
+
+  // Preferences and footer
+  'prefs.title': 'Préférences',
+  'prefs.mask': 'Masquer le résultat au démarrage',
+  'prefs.reset': 'Réinitialiser les réglages',
+  'footer.local':
+    'Généré dans votre navigateur avec la Web Crypto API. Aucune donnée ne quitte votre appareil.',
+  'footer.license': 'Logiciel libre sous licence MIT.',
+  'footer.source': 'Code source',
+
+  // Privacy dialog
+  'privacy.title': 'Confidentialité et sécurité',
+  'privacy.does': "Ce que fait l'application",
+  'privacy.does1':
+    'Tout est calculé dans votre navigateur. Il n’y a ni serveur applicatif, ni API distante.',
+  'privacy.does2':
+    'L’aléa provient exclusivement de `crypto.getRandomValues()` (Web Crypto API), avec un tirage sans biais.',
+  'privacy.does3':
+    'Aucun mot de passe n’est enregistré : ni stockage local, ni historique, ni journal.',
+  'privacy.does4':
+    'Seuls vos réglages (longueur, options, thème…) sont conservés dans le stockage local de votre navigateur.',
+  'privacy.does5': 'Aucun cookie, aucune mesure d’audience, aucun traceur, aucune télémétrie.',
+  'privacy.limits': 'Limites à connaître',
+  'privacy.limit1':
+    'Le masquage (••••) évite seulement les regards par-dessus l’épaule. Il ne protège pas contre une capture d’écran, un logiciel espion ou une extension malveillante.',
+  'privacy.limit2':
+    'Le presse-papiers est accessible aux autres applications et peut être synchronisé ou historisé par le système. Collez puis effacez-le rapidement.',
+  'privacy.limit3':
+    'JavaScript ne permet pas d’effacer de façon garantie une valeur de la mémoire : l’effacement retire le mot de passe de l’application, sans garantie au niveau du moteur.',
+  'privacy.limit4':
+    'L’entropie et l’estimation de solidité sont des indicateurs, pas des garanties. Les durées de cassage sont indicatives.',
+  'privacy.limit5': 'Un appareil compromis compromet tout secret qui y est généré ou affiché.',
+
+  // Notifications
+  'toast.generated': 'Nouveau mot de passe généré.',
+  'toast.cleared': 'Mot de passe effacé.',
+  'toast.copied': 'Copié dans le presse-papiers. Pensez à le vider après usage.',
+  'toast.copyFailed':
+    'Copie impossible : autorisez l’accès au presse-papiers ou copiez manuellement.',
+  'toast.reset': 'Réglages réinitialisés.',
 
   // Validation (shared)
   'check.invisible': (p: { label: string }) =>

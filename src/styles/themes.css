@@ -1,0 +1,102 @@
+/* Design tokens. Light is the default; dark applies via the system preference
+   (auto) or an explicit data-theme attribute. Contrast ratios meet WCAG AA. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --border: #e1e5eb;
+  --border-strong: #c9d0da;
+  --text: #14171c;
+  --text-muted: #555e6b;
+  --accent: #2f55d4;
+  --accent-hover: #2546b4;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e8edfc;
+  --focus: #2f55d4;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --warning: #8a5a00;
+  --warning-soft: #fff6e0;
+  --success: #12733f;
+  --success-soft: #e6f6ec;
+  --ch-digit: #1d5fd1;
+  --ch-symbol: #b3261e;
+  --score-0: #c62828;
+  --score-1: #e0651a;
+  --score-2: #b88a00;
+  --score-3: #2e8540;
+  --score-4: #157347;
+  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', 'Liberation Sans',
+    Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --transition: 160ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1e222b;
+    --border: #2a303b;
+    --border-strong: #3a4250;
+    --text: #e8eaee;
+    --text-muted: #a3abb8;
+    --accent: #8aa6ff;
+    --accent-hover: #a5bbff;
+    --accent-contrast: #0b1020;
+    --accent-soft: #1f2a4a;
+    --focus: #8aa6ff;
+    --danger: #ff8a80;
+    --danger-soft: #3a1d1d;
+    --warning: #f5c26b;
+    --warning-soft: #33280f;
+    --success: #6fd49a;
+    --success-soft: #15301f;
+    --ch-digit: #8ab4ff;
+    --ch-symbol: #ff9a8f;
+    --score-0: #ff6b6b;
+    --score-1: #ff9f5a;
+    --score-2: #f2c94c;
+    --score-3: #6fcf97;
+    --score-4: #3ddc84;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1e222b;
+  --border: #2a303b;
+  --border-strong: #3a4250;
+  --text: #e8eaee;
+  --text-muted: #a3abb8;
+  --accent: #8aa6ff;
+  --accent-hover: #a5bbff;
+  --accent-contrast: #0b1020;
+  --accent-soft: #1f2a4a;
+  --focus: #8aa6ff;
+  --danger: #ff8a80;
+  --danger-soft: #3a1d1d;
+  --warning: #f5c26b;
+  --warning-soft: #33280f;
+  --success: #6fd49a;
+  --success-soft: #15301f;
+  --ch-digit: #8ab4ff;
+  --ch-symbol: #ff9a8f;
+  --score-0: #ff6b6b;
+  --score-1: #ff9f5a;
+  --score-2: #f2c94c;
+  --score-3: #6fcf97;
+  --score-4: #3ddc84;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+}
