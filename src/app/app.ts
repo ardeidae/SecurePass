@@ -17,6 +17,7 @@ import { loadSettings, resetSettings, saveSettings } from '../services/settings-
 import { StrengthService } from '../services/strength';
 import { applyTheme } from '../services/theme';
 import { loadWordlist } from '../services/wordlists';
+import { registerServiceWorker } from '../services/service-worker';
 import type { GenerationResult, GeneratorMode, Result } from '../types/generator';
 import { t } from '../i18n';
 import { applyStaticTranslations } from '../i18n/dom';
@@ -83,6 +84,12 @@ class App {
     this.renderModeNote();
     this.renderPool();
     void this.generate();
+
+    registerServiceWorker((activate) => {
+      this.notifier.notify(t('toast.update'), {
+        action: { label: t('toast.updateAction'), onClick: activate },
+      });
+    });
   }
 
   /**

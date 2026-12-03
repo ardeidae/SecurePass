@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+import { transformWithOxc, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 /** Base path, e.g. `/SecurePass/` for GitHub Pages project sites. */
@@ -7,8 +11,65 @@ function resolveBase(): string {
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
 }
 
+async function listFiles(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map((entry) => {
+      const path = join(dir, entry.name);
+      return entry.isDirectory() ? listFiles(path) : Promise.resolve([path]);
+    }),
+  );
+  return nested.flat();
+}
+
+/** Builds sw.js with the precache manifest and a content-based cache version. */
+function serviceWorkerPlugin(): Plugin {
+  let publicDir = 'public';
+  return {
+    name: 'securepass:service-worker',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(config) {
+      publicDir = config.publicDir;
+    },
+    async generateBundle(_options, bundle) {
+      const hash = createHash('sha256');
+      const files = new Set<string>();
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (fileName.endsWith('.map')) continue;
+        if (fileName === 'index.html') continue; // Served as the app shell './'.
+        files.add(fileName);
+        hash.update(fileName);
+        hash.update(output.type === 'chunk' ? output.code : output.source);
+      }
+      for (const path of await listFiles(publicDir)) {
+        const fileName = relative(publicDir, path).split(sep).join('/');
+        if (fileName.startsWith('.')) continue;
+        files.add(fileName);
+        hash.update(fileName);
+        hash.update(await readFile(path));
+      }
+      const html = bundle['index.html'];
+      if (html?.type === 'asset') hash.update(html.source);
+
+      const manifest = ['./', ...[...files].sort()];
+      const source = await readFile('src/sw/service-worker.ts', 'utf8');
+      const { code } = await transformWithOxc(source, 'service-worker.ts', { lang: 'ts' });
+      const version = hash.digest('hex').slice(0, 16);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: code
+          .replace('__PRECACHE_MANIFEST__', JSON.stringify(manifest))
+          .replace('__CACHE_VERSION__', JSON.stringify(version)),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: resolveBase(),
+  plugins: [serviceWorkerPlugin()],
   build: {
     target: 'es2022',
     sourcemap: false,

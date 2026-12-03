@@ -6,7 +6,7 @@
     <title>SecurePass – Générateur de mots de passe local et sécurisé</title>
     <meta
       name="description"
-      content="Générez des mots de passe, phrases secrètes et mots de passe prononçables robustes, 100 % dans votre navigateur : sans serveur, sans tracking."
+      content="Générez des mots de passe, phrases secrètes et mots de passe prononçables robustes, 100 % dans votre navigateur : sans serveur, sans tracking, utilisable hors ligne."
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
@@ -19,6 +19,8 @@
     />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Applies the saved theme before first paint. -->
     <script src="/theme-init.js"></script>
     <script type="module" src="/src/app/app.ts"></script>
@@ -97,7 +99,7 @@
     <main id="main" class="container main" tabindex="-1">
       <h1 class="page-title" data-i18n="page.title">Générateur de mots de passe</h1>
       <p class="page-lead" data-i18n="page.lead">
-        100 % local&nbsp;: rien n'est envoyé, rien n'est enregistré.
+        100 % local&nbsp;: rien n'est envoyé, rien n'est enregistré. Fonctionne hors ligne.
       </p>
 
       <div class="layout">
@@ -799,6 +801,9 @@
           </li>
           <li data-i18n="privacy.does5">
             Aucun cookie, aucune mesure d’audience, aucun traceur, aucune télémétrie.
+          </li>
+          <li data-i18n="privacy.does6">
+            Après installation, l’application fonctionne entièrement hors ligne.
           </li>
         </ul>
         <h3 data-i18n="privacy.limits">Limites à connaître</h3>

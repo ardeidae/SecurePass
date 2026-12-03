@@ -11,7 +11,7 @@ export const fr = {
   // Document
   'meta.title': 'SecurePass – Générateur de mots de passe local et sécurisé',
   'meta.description':
-    'Générez des mots de passe, phrases secrètes et mots de passe prononçables robustes, 100 % dans votre navigateur : sans serveur, sans tracking.',
+    'Générez des mots de passe, phrases secrètes et mots de passe prononçables robustes, 100 % dans votre navigateur : sans serveur, sans tracking, utilisable hors ligne.',
 
   // Header
   'header.skip': 'Aller au générateur',
@@ -27,7 +27,7 @@ export const fr = {
 
   // Page
   'page.title': 'Générateur de mots de passe',
-  'page.lead': `100 % local${NBSP}: rien n'est envoyé, rien n'est enregistré.`,
+  'page.lead': `100 % local${NBSP}: rien n'est envoyé, rien n'est enregistré. Fonctionne hors ligne.`,
   'result.heading': 'Résultat',
   'tabs.label': 'Mode de génération',
   'tabs.random': 'Aléatoire',
@@ -182,6 +182,7 @@ export const fr = {
   'privacy.does4':
     'Seuls vos réglages (longueur, options, thème…) sont conservés dans le stockage local de votre navigateur.',
   'privacy.does5': 'Aucun cookie, aucune mesure d’audience, aucun traceur, aucune télémétrie.',
+  'privacy.does6': 'Après installation, l’application fonctionne entièrement hors ligne.',
   'privacy.limits': 'Limites à connaître',
   'privacy.limit1':
     'Le masquage (••••) évite seulement les regards par-dessus l’épaule. Il ne protège pas contre une capture d’écran, un logiciel espion ou une extension malveillante.',
@@ -200,6 +201,8 @@ export const fr = {
   'toast.copyFailed':
     'Copie impossible : autorisez l’accès au presse-papiers ou copiez manuellement.',
   'toast.reset': 'Réglages réinitialisés.',
+  'toast.update': 'Une nouvelle version est disponible.',
+  'toast.updateAction': 'Mettre à jour',
 
   // Validation (shared)
   'check.invisible': (p: { label: string }) =>
