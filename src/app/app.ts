@@ -2,6 +2,7 @@
  * Application entry point: wires the DOM-free core engine to the interface.
  */
 import '../styles/main.css';
+import { installTrustedTypesPolicy } from '../services/trusted-types';
 import { hydrateIcons, setIcon } from '../components/icons';
 import { Notifier } from '../components/notification';
 import { PasswordDisplay } from '../components/password-display';
@@ -23,6 +24,8 @@ import { t } from '../i18n';
 import { applyStaticTranslations } from '../i18n/dom';
 import type { Settings, ThemePreference } from '../types/settings';
 import { effectiveRandomOptions } from './options';
+
+installTrustedTypesPolicy();
 
 /** Typed querySelector that fails loudly if the markup and the code diverge. */
 function $<T extends HTMLElement = HTMLElement>(

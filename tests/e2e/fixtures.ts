@@ -3,7 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 /**
  * Shared fixture, applied to every test:
  *  - records every request and fails if one targets another origin;
- *  - fails on console errors and uncaught exceptions.
+ *  - fails on console errors, uncaught exceptions and CSP violations.
  */
 export const test = base.extend<{ guard: undefined }>({
   guard: [
@@ -26,7 +26,7 @@ export const test = base.extend<{ guard: undefined }>({
       page.on('pageerror', (error) => errors.push(error.message));
       await use(undefined);
       expect(external, 'no request to a third-party origin').toEqual([]);
-      expect(errors, 'no console error or exception').toEqual([]);
+      expect(errors, 'no console error, exception or CSP violation').toEqual([]);
     },
     { auto: true },
   ],

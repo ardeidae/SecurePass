@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { transformWithOxc, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { cspMeta, securityHeaders } from './config/security-headers.ts';
 
 /** Base path, e.g. `/SecurePass/` for GitHub Pages project sites. */
 function resolveBase(): string {
@@ -20,6 +21,24 @@ async function listFiles(dir: string): Promise<string[]> {
     }),
   );
   return nested.flat();
+}
+
+/** Injects the Content Security Policy <meta> tag in the production HTML. */
+function cspPlugin(): Plugin {
+  return {
+    name: 'securepass:csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: () => [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: cspMeta },
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
+  };
 }
 
 /** Builds sw.js with the precache manifest and a content-based cache version. */
@@ -69,7 +88,7 @@ function serviceWorkerPlugin(): Plugin {
 
 export default defineConfig({
   base: resolveBase(),
-  plugins: [serviceWorkerPlugin()],
+  plugins: [cspPlugin(), serviceWorkerPlugin()],
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -81,6 +100,7 @@ export default defineConfig({
   preview: {
     port: 4173,
     strictPort: true,
+    headers: securityHeaders,
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],

@@ -16,6 +16,18 @@ test('serves a complete web app manifest', async ({ request }) => {
   for (const icon of icons) expect((await request.get(`./${icon.src}`)).ok()).toBe(true);
 });
 
+test('sends the security headers', async ({ request }) => {
+  const response = await request.get('./');
+  const headers = response.headers();
+  expect(headers['content-security-policy']).toContain("default-src 'none'");
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(headers['content-security-policy']).not.toContain('unsafe');
+  expect(headers['x-content-type-options']).toBe('nosniff');
+  expect(headers['referrer-policy']).toBe('no-referrer');
+  expect(headers['permissions-policy']).toContain('camera=()');
+  expect(headers['strict-transport-security']).toContain('max-age=');
+});
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('./');
   await page.evaluate(async () => {
