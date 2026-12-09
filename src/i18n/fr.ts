@@ -23,6 +23,9 @@ export const fr = {
   'theme.darkTitle': 'Thème sombre',
   'theme.auto': 'Automatique',
   'theme.autoTitle': 'Thème automatique (système)',
+  'install.label': 'Installer',
+  'install.title': 'Installer l’application',
+  'install.titleIos': 'Installer sur l’écran d’accueil',
   'privacy.open': 'Confidentialité',
 
   // Page
@@ -194,6 +197,16 @@ export const fr = {
     'L’entropie et l’estimation de solidité sont des indicateurs, pas des garanties. Les durées de cassage sont indicatives.',
   'privacy.limit5': 'Un appareil compromis compromet tout secret qui y est généré ou affiché.',
 
+  // iOS installation dialog
+  'ios.title': 'Installer sur iPhone ou iPad',
+  'ios.intro':
+    "iOS ne permet pas l'installation par un bouton. Elle se fait en deux gestes, depuis Safari (ou Chrome et Edge depuis iOS 16.4) :",
+  'ios.step1':
+    "Touchez le bouton **Partager**, en bas de l'écran sur iPhone ou en haut à droite sur iPad.",
+  'ios.step2':
+    "Choisissez **Sur l'écran d'accueil** (faites défiler la liste si besoin), puis **Ajouter**.",
+  'ios.outro': "SecurePass s'ouvrira ensuite comme une application et fonctionnera hors ligne.",
+
   // Notifications
   'toast.generated': 'Nouveau mot de passe généré.',
   'toast.cleared': 'Mot de passe effacé.',
@@ -201,6 +214,7 @@ export const fr = {
   'toast.copyFailed':
     'Copie impossible : autorisez l’accès au presse-papiers ou copiez manuellement.',
   'toast.reset': 'Réglages réinitialisés.',
+  'toast.installed': 'Application installée.',
   'toast.update': 'Une nouvelle version est disponible.',
   'toast.updateAction': 'Mettre à jour',
 

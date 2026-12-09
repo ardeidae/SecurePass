@@ -83,6 +83,10 @@
               <span class="visually-hidden" data-i18n="theme.auto">Automatique</span>
             </button>
           </div>
+          <button type="button" class="button button-ghost" id="install-open" hidden>
+            <span class="icon" data-icon="download" aria-hidden="true"></span>
+            <span class="sr-only-sm" data-i18n="install.label">Installer</span>
+          </button>
           <button
             type="button"
             class="button button-ghost"
@@ -828,6 +832,50 @@
             Un appareil compromis compromet tout secret qui y est généré ou affiché.
           </li>
         </ul>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="ios-install-dialog" aria-labelledby="ios-install-title">
+      <div class="dialog-header">
+        <h2 id="ios-install-title" data-i18n="ios.title">Installer sur iPhone ou iPad</h2>
+        <button
+          type="button"
+          class="icon-button"
+          id="ios-install-close"
+          aria-label="Fermer"
+          data-i18n-attr="aria-label:action.close"
+        >
+          <span class="icon" data-icon="x" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p data-i18n="ios.intro">
+          iOS ne permet pas l'installation par un bouton. Elle se fait en deux gestes, depuis Safari
+          (ou Chrome et Edge depuis iOS 16.4) :
+        </p>
+        <ol class="steps">
+          <li>
+            <span class="step-icon"
+              ><span class="icon" data-icon="share" aria-hidden="true"></span
+            ></span>
+            <span data-i18n="ios.step1"
+              >Touchez le bouton <strong>Partager</strong>, en bas de l'écran sur iPhone ou en haut
+              à droite sur iPad.</span
+            >
+          </li>
+          <li>
+            <span class="step-icon"
+              ><span class="icon" data-icon="square-plus" aria-hidden="true"></span
+            ></span>
+            <span data-i18n="ios.step2"
+              >Choisissez <strong>Sur l'écran d'accueil</strong> (faites défiler la liste si
+              besoin), puis <strong>Ajouter</strong>.</span
+            >
+          </li>
+        </ol>
+        <p class="hint" data-i18n="ios.outro">
+          SecurePass s'ouvrira ensuite comme une application et fonctionnera hors ligne.
+        </p>
       </div>
     </dialog>
 

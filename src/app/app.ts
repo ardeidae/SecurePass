@@ -19,6 +19,7 @@ import { StrengthService } from '../services/strength';
 import { applyTheme } from '../services/theme';
 import { loadWordlist } from '../services/wordlists';
 import { registerServiceWorker } from '../services/service-worker';
+import { InstallService } from '../services/install';
 import type { GenerationResult, GeneratorMode, Result } from '../types/generator';
 import { t } from '../i18n';
 import { applyStaticTranslations } from '../i18n/dom';
@@ -26,6 +27,8 @@ import type { Settings, ThemePreference } from '../types/settings';
 import { effectiveRandomOptions } from './options';
 
 installTrustedTypesPolicy();
+// Created early: `beforeinstallprompt` may fire before the interface is ready.
+const installService = new InstallService();
 
 /** Typed querySelector that fails loudly if the markup and the code diverge. */
 function $<T extends HTMLElement = HTMLElement>(
@@ -148,6 +151,8 @@ class App {
       if (next?.dataset.themeValue) this.setTheme(next.dataset.themeValue as ThemePreference);
     });
 
+    this.bindInstall();
+
     const dialog = $('#privacy-dialog', HTMLDialogElement);
     $('#privacy-open').addEventListener('click', () => {
       dialog.showModal();
@@ -157,6 +162,40 @@ class App {
     });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close(); // Click on the backdrop.
+    });
+  }
+
+  private bindInstall(): void {
+    const button = $('#install-open', HTMLButtonElement);
+    const iosDialog = $('#ios-install-dialog', HTMLDialogElement);
+    this.renderInstallButton = () => {
+      const mode = installService.mode;
+      button.hidden = mode === 'none';
+      if (mode === 'ios') {
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.title = t('install.titleIos');
+      } else {
+        button.removeAttribute('aria-haspopup');
+        button.title = t('install.title');
+      }
+    };
+    installService.onChange(() => {
+      this.renderInstallButton();
+    });
+    button.addEventListener('click', () => {
+      if (installService.mode === 'ios') {
+        iosDialog.showModal();
+        return;
+      }
+      void installService.prompt().then((accepted) => {
+        if (accepted) this.notifier.notify(t('toast.installed'), { tone: 'success' });
+      });
+    });
+    $('#ios-install-close').addEventListener('click', () => {
+      iosDialog.close();
+    });
+    iosDialog.addEventListener('click', (event) => {
+      if (event.target === iosDialog) iosDialog.close();
     });
   }
 
@@ -174,6 +213,8 @@ class App {
     void this.generate();
     this.notifier.notify(t('toast.reset'), { tone: 'success' });
   }
+
+  private renderInstallButton: () => void = () => undefined;
 
   private renderErrors(errors: readonly string[]): void {
     const errorBox = $('#config-errors');
