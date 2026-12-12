@@ -22,6 +22,7 @@ import {
   SquarePlus,
   Sun,
   TriangleExclamationPoint,
+  User,
   WholeWord,
   X,
   createElement,
@@ -48,6 +49,7 @@ const ICONS = {
   'square-plus': SquarePlus,
   sun: Sun,
   'triangle-alert': TriangleExclamationPoint,
+  user: User,
   'whole-word': WholeWord,
   x: X,
 } satisfies Record<string, IconNode>;

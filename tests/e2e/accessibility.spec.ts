@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, secret, test, waitForStrength } from './fixtures';
 
 const themes = ['light', 'dark'] as const;
-const modes = ['Aléatoire', 'Phrase secrète'] as const;
+const modes = ['Aléatoire', 'Phrase secrète', 'Identifiant'] as const;
 
 for (const theme of themes) {
   test(`has no WCAG 2.2 AA violation (${theme} theme)`, async ({ page }) => {

@@ -35,6 +35,7 @@ export const fr = {
   'tabs.label': 'Mode de génération',
   'tabs.random': 'Aléatoire',
   'tabs.passphrase': 'Phrase secrète',
+  'tabs.username': 'Identifiant',
 
   // Result
   'action.show': 'Afficher',
@@ -44,13 +45,21 @@ export const fr = {
   'action.copied': 'Copié',
   'action.generate': 'Générer',
   'action.close': 'Fermer',
-  'display.empty': 'Aucun mot de passe',
-  'display.emptyLabel': 'Aucun mot de passe généré',
-  'display.generated': 'Mot de passe généré',
-  'display.masked': (p: { count: number }) => `Mot de passe masqué, ${p.count} caractères`,
-  'display.show': 'Afficher le mot de passe',
-  'display.hide': 'Masquer le mot de passe',
-  'display.clear': 'Effacer le mot de passe',
+  'display.empty.password': 'Aucun mot de passe',
+  'display.empty.username': 'Aucun nom d’utilisateur',
+  'display.emptyLabel.password': 'Aucun mot de passe généré',
+  'display.emptyLabel.username': 'Aucun nom d’utilisateur généré',
+  'display.generated.password': 'Mot de passe généré',
+  'display.generated.username': 'Nom d’utilisateur généré',
+  'display.masked.password': (p: { count: number }) => `Mot de passe masqué, ${p.count} caractères`,
+  'display.masked.username': (p: { count: number }) =>
+    `Nom d’utilisateur masqué, ${p.count} caractères`,
+  'display.show.password': 'Afficher le mot de passe',
+  'display.show.username': 'Afficher le nom d’utilisateur',
+  'display.hide.password': 'Masquer le mot de passe',
+  'display.hide.username': 'Masquer le nom d’utilisateur',
+  'display.clear.password': 'Effacer le mot de passe',
+  'display.clear.username': 'Effacer le nom d’utilisateur',
   'errors.title': 'Configuration impossible :',
   'errors.generation': 'La génération a échoué (ressource indisponible).',
 
@@ -64,6 +73,9 @@ export const fr = {
   'entropy.level.fair': 'Correcte',
   'entropy.level.strong': 'Élevée',
   'entropy.level.very-strong': 'Très élevée',
+  'combinations.title': 'Combinaisons possibles',
+  'combinations.help':
+    "Nombre de noms différents que ces réglages peuvent produire. Un nom d'utilisateur n'est pas un secret : ce nombre indique seulement s'il est peu probable qu'il soit deviné ou déjà pris.",
   'strength.title': 'Estimation de solidité',
   'strength.zxcvbnLink': 'Projet zxcvbn-ts sur GitHub',
   'link.newTab': ' (nouvel onglet)',
@@ -164,6 +176,13 @@ export const fr = {
   'passphrase.addSymbol': 'Ajouter un caractère spécial',
   'passphrase.help': `Dictionnaires embarqués : EFF Large Wordlist (anglais) et yafrdw (français), environ 7${NBSP}770 mots chacun, soit ≈${NBSP}12,9 bits par mot.`,
 
+  // Username
+  'username.separator': 'Séparateur entre les mots',
+  'username.capitalize': 'Première lettre de chaque mot en majuscule',
+  'username.digits': 'Chiffres ajoutés à la fin',
+  'username.help':
+    "Exemple : `Lanterne4821`. Les mots viennent des mêmes dictionnaires que les phrases secrètes. Un nom d'utilisateur n'est pas un secret : utilisez-le avec un mot de passe fort.",
+
   // Preferences and footer
   'prefs.title': 'Préférences',
   'prefs.mask': 'Masquer le résultat au démarrage',
@@ -208,8 +227,10 @@ export const fr = {
   'ios.outro': "SecurePass s'ouvrira ensuite comme une application et fonctionnera hors ligne.",
 
   // Notifications
-  'toast.generated': 'Nouveau mot de passe généré.',
-  'toast.cleared': 'Mot de passe effacé.',
+  'toast.generated.password': 'Nouveau mot de passe généré.',
+  'toast.generated.username': 'Nouveau nom d’utilisateur généré.',
+  'toast.cleared.password': 'Mot de passe effacé.',
+  'toast.cleared.username': 'Nom d’utilisateur effacé.',
   'toast.copied': 'Copié dans le presse-papiers. Pensez à le vider après usage.',
   'toast.copyFailed':
     'Copie impossible : autorisez l’accès au presse-papiers ou copiez manuellement.',
@@ -275,4 +296,13 @@ export const fr = {
   'pronounceable.noSymbol': 'Aucun caractère spécial disponible.',
   'pronounceable.tooManyExtras': (p: { min: number }) =>
     `Trop de chiffres et de caractères spéciaux : il faut au moins ${p.min} lettres.`,
+
+  // Username messages
+  'username.wordCountRange': (p: { min: number; max: number }) =>
+    `Le nombre de mots doit être compris entre ${p.min} et ${p.max}.`,
+  'username.digitCountRange': (p: { max: number }) =>
+    `Le nombre de chiffres doit être compris entre 0 et ${p.max}.`,
+  'username.separatorInvalid': 'Séparateur non pris en charge (aucun, tiret, underscore ou point).',
+  'username.ambiguous':
+    'Sans séparateur ni majuscules, des combinaisons de mots différentes peuvent produire le même nom : le nombre de combinaisons affiché est une borne supérieure.',
 } satisfies Record<string, string | ((params: never) => string)>;

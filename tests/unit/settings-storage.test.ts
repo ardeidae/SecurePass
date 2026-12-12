@@ -66,6 +66,7 @@ describe('settings storage', () => {
       'pronounceable',
       'random',
       'theme',
+      'username',
       'version',
     ]);
   });

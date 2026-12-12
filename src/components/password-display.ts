@@ -20,9 +20,12 @@ function classify(char: string): string {
 
 import { t } from '../i18n';
 
+export type ValueKind = 'password' | 'username';
+
 export class PasswordDisplay {
   #value = '';
   #masked = false;
+  #kind: ValueKind = 'password';
 
   constructor(
     private readonly output: HTMLOutputElement,
@@ -57,17 +60,23 @@ export class PasswordDisplay {
     this.setMasked(!this.#masked);
   }
 
+  setKind(kind: ValueKind): void {
+    this.#kind = kind;
+    this.render();
+  }
+
   private render(): void {
     const chars = Array.from(this.#value);
     const empty = chars.length === 0;
     this.output.dataset.state = empty ? 'empty' : this.#masked ? 'masked' : 'visible';
 
+    const kind = this.#kind;
     if (empty) {
-      this.output.textContent = t('display.empty');
-      this.output.setAttribute('aria-label', t('display.emptyLabel'));
+      this.output.textContent = t(`display.empty.${kind}`);
+      this.output.setAttribute('aria-label', t(`display.emptyLabel.${kind}`));
     } else if (this.#masked) {
       this.output.textContent = MASK_CHAR.repeat(chars.length);
-      this.output.setAttribute('aria-label', t('display.masked', { count: chars.length }));
+      this.output.setAttribute('aria-label', t(`display.masked.${kind}`, { count: chars.length }));
     } else {
       const fragment = document.createDocumentFragment();
       for (const char of chars) {
@@ -79,11 +88,14 @@ export class PasswordDisplay {
         if (span.className === 'ch-symbol') fragment.append(document.createElement('wbr'));
       }
       this.output.replaceChildren(fragment);
-      this.output.setAttribute('aria-label', t('display.generated'));
+      this.output.setAttribute('aria-label', t(`display.generated.${kind}`));
     }
 
     this.toggleButton.setAttribute('aria-pressed', String(this.#masked));
-    this.toggleButton.setAttribute('aria-label', t(this.#masked ? 'display.show' : 'display.hide'));
+    this.toggleButton.setAttribute(
+      'aria-label',
+      t(this.#masked ? `display.show.${kind}` : `display.hide.${kind}`),
+    );
     this.toggleButton.title = t(this.#masked ? 'action.show' : 'action.hide');
     const icon = this.toggleButton.querySelector('.icon');
     if (icon) setIcon(icon, this.#masked ? 'eye' : 'eye-off');

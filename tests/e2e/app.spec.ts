@@ -24,9 +24,9 @@ test('regenerates a different password', async ({ page }) => {
   await expect(secret(page)).not.toHaveText(first ?? '');
 });
 
-test('navigates between the two modes', async ({ page }) => {
+test('navigates between the three modes', async ({ page }) => {
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveCount(2);
+  await expect(tabs).toHaveCount(3);
 
   await page.getByRole('tab', { name: 'Phrase secrète' }).click();
   await expect(page.getByRole('tab', { name: 'Phrase secrète' })).toHaveAttribute(
@@ -37,13 +37,15 @@ test('navigates between the two modes', async ({ page }) => {
   await expect(page.locator('#panel-random')).toBeHidden();
   await expect(secret(page)).toHaveText(/^[A-Z][a-z]+(-[A-Z][a-z]+){5}$/);
 
+  await expect(page.getByRole('tab')).toHaveCount(3);
+
   // Keyboard navigation (WAI-ARIA tabs pattern).
-  await page.getByRole('tab', { name: 'Phrase secrète' }).focus();
+  await page.getByRole('tab', { name: 'Identifiant' }).focus();
   await page.keyboard.press('Home');
   await expect(page.getByRole('tab', { name: 'Aléatoire' })).toBeFocused();
   await expect(page.locator('#panel-random')).toBeVisible();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('tab', { name: 'Phrase secrète' })).toHaveAttribute(
+  await expect(page.getByRole('tab', { name: 'Identifiant' })).toHaveAttribute(
     'aria-selected',
     'true',
   );

@@ -141,6 +141,19 @@
               <span class="icon" data-icon="whole-word" aria-hidden="true"></span>
               <span data-i18n="tabs.passphrase">Phrase secrète</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              class="mode-tab"
+              id="tab-username"
+              data-mode="username"
+              aria-controls="panel-username"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <span class="icon" data-icon="user" aria-hidden="true"></span>
+              <span data-i18n="tabs.username">Identifiant</span>
+            </button>
           </div>
 
           <div class="secret-box" id="secret-box">
@@ -169,7 +182,7 @@
                 id="clear-secret"
                 aria-label="Effacer le mot de passe"
                 title="Effacer"
-                data-i18n-attr="aria-label:display.clear;title:action.clear"
+                data-i18n-attr="title:action.clear"
               >
                 <span class="icon" data-icon="eraser" aria-hidden="true"></span>
               </button>
@@ -193,18 +206,20 @@
           <div class="strength" id="strength">
             <div class="metric">
               <div class="metric-head">
-                <span class="metric-title" data-i18n="entropy.title">Entropie théorique</span>
+                <span class="metric-title" id="entropy-title" data-i18n-dynamic
+                  >Entropie théorique</span
+                >
                 <span class="metric-value" id="entropy-value">–</span>
               </div>
               <div class="meter" aria-hidden="true">
                 <span class="meter-fill" id="entropy-meter"></span>
               </div>
-              <p class="metric-help" data-i18n="entropy.help">
+              <p class="metric-help" id="entropy-help" data-i18n-dynamic>
                 Calculée sur l'espace de génération réel (contraintes comprises). Elle décrit le
                 générateur, pas une garantie de résistance.
               </p>
             </div>
-            <div class="metric">
+            <div class="metric" id="strength-estimate">
               <div class="metric-head">
                 <span class="metric-title"
                   ><span data-i18n="strength.title">Estimation de solidité</span>
@@ -737,6 +752,89 @@
                 </p>
               </div>
             </details>
+          </div>
+
+          <!-- Username -->
+          <div
+            class="panel"
+            role="tabpanel"
+            id="panel-username"
+            aria-labelledby="tab-username"
+            hidden
+          >
+            <div class="field">
+              <div class="field-row">
+                <label for="username-words" data-i18n="settings.words">Nombre de mots</label>
+                <input
+                  class="number-input"
+                  id="username-words"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="4"
+                  step="1"
+                  data-setting="username.wordCount"
+                />
+              </div>
+              <input
+                class="range"
+                type="range"
+                min="1"
+                max="4"
+                step="1"
+                data-setting="username.wordCount"
+                aria-label="Nombre de mots (curseur)"
+                data-i18n-attr="aria-label:settings.wordsSlider"
+              />
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="username-language" data-i18n="settings.dictionary"
+                  >Langue du dictionnaire</label
+                >
+                <select class="select" id="username-language" data-setting="username.language">
+                  <option value="fr" data-i18n="lang.fr">Français</option>
+                  <option value="en" data-i18n="lang.enEff">Anglais (EFF)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="username-separator" data-i18n="username.separator"
+                  >Séparateur entre les mots</label
+                >
+                <select class="select" id="username-separator" data-setting="username.separator">
+                  <option value="" data-i18n="separator.none">Aucun</option>
+                  <option value="-" data-i18n="separator.dash">Tiret (-)</option>
+                  <option value="_" data-i18n="separator.underscore">Underscore (_)</option>
+                  <option value="." data-i18n="separator.dot">Point (.)</option>
+                </select>
+              </div>
+            </div>
+            <label class="check"
+              ><input type="checkbox" data-setting="username.capitalize" />
+              <span data-i18n="username.capitalize"
+                >Première lettre de chaque mot en majuscule</span
+              ></label
+            >
+            <div class="category-row">
+              <label for="username-digits" data-i18n="username.digits"
+                >Chiffres ajoutés à la fin</label
+              >
+              <input
+                class="number-input"
+                id="username-digits"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="8"
+                step="1"
+                data-setting="username.digitCount"
+              />
+            </div>
+            <p class="hint" data-i18n="username.help">
+              Exemple : <code>Lanterne4821</code>. Les mots viennent des mêmes dictionnaires que les
+              phrases secrètes. Un nom d'utilisateur n'est pas un secret : utilisez-le avec un mot
+              de passe fort.
+            </p>
           </div>
 
           <fieldset class="field-group preferences">

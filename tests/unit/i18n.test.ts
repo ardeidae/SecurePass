@@ -83,7 +83,9 @@ describe('static page', () => {
       for (const element of doc.body.querySelectorAll(`[${attribute}]`)) {
         const translated = (element.getAttribute('data-i18n-attr') ?? '').includes(`${attribute}:`);
         const byCode = element.closest('[data-i18n-dynamic]') !== null;
-        if (!translated && !byCode) {
+        // aria-label of the clear button is set by the code according to the mode.
+        const byMode = element.id === 'clear-secret' && attribute === 'aria-label';
+        if (!translated && !byCode && !byMode) {
           untranslated.push(`${element.outerHTML.slice(0, 60)} [${attribute}]`);
         }
       }

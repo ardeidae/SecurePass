@@ -13,6 +13,7 @@ import { describeRandomPool, generateRandomPassword } from '../core/password-gen
 import { CharacterPool } from '../components/character-pool';
 import { generatePassphrase } from '../core/passphrase-generator';
 import { generatePronounceable } from '../core/pronounceable-generator';
+import { generateUsername } from '../core/username-generator';
 import { copyToClipboard } from '../services/clipboard';
 import { loadSettings, resetSettings, saveSettings } from '../services/settings-storage';
 import { StrengthService } from '../services/strength';
@@ -66,6 +67,9 @@ class App {
     this.display.setMasked(this.settings.maskByDefault);
 
     this.strength = new PasswordStrength({
+      entropyTitle: $('#entropy-title'),
+      entropyHelp: $('#entropy-help'),
+      estimate: $('#strength-estimate'),
       entropyValue: $('#entropy-value'),
       entropyMeter: $('#entropy-meter'),
       strengthLabel: $('#strength-label'),
@@ -123,7 +127,7 @@ class App {
       this.display.clear();
       this.strength.setEntropy(null);
       this.strength.clear();
-      this.notifier.notify(t('toast.cleared'));
+      this.notifier.notify(t(`toast.cleared.${this.valueKind()}`));
     });
     $('#copy-secret').addEventListener('click', () => {
       void this.copy();
@@ -216,6 +220,10 @@ class App {
 
   private renderInstallButton: () => void = () => undefined;
 
+  private valueKind(): 'password' | 'username' {
+    return this.settings.mode === 'username' ? 'username' : 'password';
+  }
+
   private renderErrors(errors: readonly string[]): void {
     const errorBox = $('#config-errors');
     // Never keep a value that does not match the current constraints.
@@ -275,6 +283,15 @@ class App {
     $('#pronounceable-note').hidden = !(
       this.settings.mode === 'random' && this.settings.pronounceable.enabled
     );
+    this.renderValueKind();
+  }
+
+  /** Labels of the result (password or username). */
+  private renderValueKind(): void {
+    const kind = this.valueKind();
+    this.display.setKind(kind);
+    this.strength.setKind(kind === 'username' ? 'username' : 'secret');
+    $('#clear-secret').setAttribute('aria-label', t(`display.clear.${kind}`));
   }
 
   private async run(mode: GeneratorMode): Promise<Result<GenerationResult>> {
@@ -286,6 +303,10 @@ class App {
       case 'passphrase': {
         const words = await loadWordlist(this.settings.passphrase.language);
         return generatePassphrase(this.settings.passphrase, words);
+      }
+      case 'username': {
+        const words = await loadWordlist(this.settings.username.language);
+        return generateUsername(this.settings.username, words);
       }
     }
   }
@@ -309,7 +330,9 @@ class App {
 
     this.display.setValue(value);
     this.strength.setEntropy(entropyBits);
-    if (announce) this.notifier.notify(t('toast.generated'));
+    if (announce) this.notifier.notify(t(`toast.generated.${this.valueKind()}`));
+    // A username is not a secret: no strength estimate (and it is never sent to the worker).
+    if (this.valueKind() === 'username') return;
     this.strength.setPending();
 
     const report = await this.strengthService.estimate(value);

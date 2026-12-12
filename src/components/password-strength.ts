@@ -9,6 +9,10 @@ import { intlLocale, t } from '../i18n';
 import type { StrengthReport } from '../core/strength-estimator';
 
 export interface StrengthElements {
+  readonly entropyTitle: HTMLElement;
+  readonly entropyHelp: HTMLElement;
+  /** Container of the zxcvbn estimate, hidden for usernames. */
+  readonly estimate: HTMLElement;
   readonly entropyValue: HTMLElement;
   readonly entropyMeter: HTMLElement;
   readonly strengthLabel: HTMLElement;
@@ -25,8 +29,39 @@ export function formatBits(bits: number): string {
   );
 }
 
+const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/** Human-readable number of combinations for 2^bits values, e.g. "67 millions" or "10²³". */
+export function formatCombinations(bits: number): string {
+  const count = 2 ** bits;
+  if (count < 1e15) {
+    return new Intl.NumberFormat(intlLocale(), {
+      notation: count < 1e6 ? 'standard' : 'compact',
+      compactDisplay: 'long',
+      maximumSignificantDigits: 2,
+    }).format(count);
+  }
+  const exponent = String(Math.floor(bits * Math.log10(2)));
+  return `10${[...exponent].map((d) => SUPERSCRIPT[Number(d)] ?? d).join('')}`;
+}
+
+const TEXTS = {
+  secret: { title: 'entropy.title', help: 'entropy.help' },
+  username: { title: 'combinations.title', help: 'combinations.help' },
+} as const;
+
 export class PasswordStrength {
+  private kind: keyof typeof TEXTS = 'secret';
+
   constructor(private readonly el: StrengthElements) {}
+
+  /** Usernames show the number of combinations only, without rating nor zxcvbn estimate. */
+  setKind(kind: 'secret' | 'username'): void {
+    this.kind = kind;
+    this.el.entropyTitle.textContent = t(TEXTS[kind].title);
+    this.el.entropyHelp.textContent = t(TEXTS[kind].help);
+    this.el.estimate.hidden = kind === 'username';
+  }
 
   setEntropy(bits: number | null): void {
     const { entropyValue, entropyMeter } = this.el;
@@ -34,6 +69,12 @@ export class PasswordStrength {
       entropyValue.textContent = '–';
       entropyMeter.style.setProperty('--value', '0');
       entropyMeter.removeAttribute('data-level');
+      return;
+    }
+    if (this.kind === 'username') {
+      entropyValue.textContent = `≈ ${formatCombinations(bits)} (${formatBits(bits)} bits)`;
+      entropyMeter.style.setProperty('--value', String(Math.min(bits / 64, 1)));
+      entropyMeter.removeAttribute('data-level'); // Neutral colour: not a strength.
       return;
     }
     const level = rateEntropy(bits);

@@ -55,9 +55,19 @@ export interface PronounceableOptions {
   excludeChars: string;
 }
 
+export interface UsernameOptions {
+  wordCount: number;
+  language: WordlistLanguage;
+  /** One of '', '-', '_', '.'. */
+  separator: string;
+  capitalize: boolean;
+  /** Digits appended at the end. */
+  digitCount: number;
+}
+
 /**
- * Version 1 of the schema. New sections are added in a backward-compatible way:
- * missing sections fall back to their defaults.
+ * Version 1 of the schema. New sections (such as `username`) are added in a
+ * backward-compatible way: missing sections fall back to their defaults.
  */
 export const SETTINGS_SCHEMA_VERSION = 1;
 
@@ -70,4 +80,5 @@ export interface Settings {
   random: RandomPasswordOptions;
   passphrase: PassphraseOptions;
   pronounceable: PronounceableOptions;
+  username: UsernameOptions;
 }

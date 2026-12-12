@@ -18,6 +18,12 @@ import {
   PRONOUNCEABLE_LENGTH_MAX,
   PRONOUNCEABLE_LENGTH_MIN,
 } from '../core/pronounceable-generator';
+import {
+  USERNAME_DIGITS_MAX,
+  USERNAME_SEPARATORS,
+  USERNAME_WORDS_MAX,
+  USERNAME_WORDS_MIN,
+} from '../core/username-generator';
 import { GENERATOR_MODES } from '../types/generator';
 import {
   SETTINGS_SCHEMA_VERSION,
@@ -27,6 +33,7 @@ import {
   type RandomPasswordOptions,
   type Settings,
   type ThemePreference,
+  type UsernameOptions,
   type WordlistLanguage,
 } from '../types/settings';
 import {
@@ -87,6 +94,13 @@ export function defaultSettings(): Settings {
       symbolSet: PRONOUNCEABLE_DEFAULT_SYMBOLS,
       excludeChars: '',
     },
+    username: {
+      wordCount: 1,
+      language: 'fr',
+      separator: '',
+      capitalize: true,
+      digitCount: 4,
+    },
   };
 }
 
@@ -139,6 +153,17 @@ function sanitizePronounceable(raw: unknown, d: PronounceableOptions): Pronounce
   };
 }
 
+function sanitizeUsername(raw: unknown, d: UsernameOptions): UsernameOptions {
+  const r = isPlainObject(raw) ? raw : {};
+  return {
+    wordCount: sanitizeInt(r.wordCount, d.wordCount, USERNAME_WORDS_MIN, USERNAME_WORDS_MAX),
+    language: sanitizeEnum(r.language, LANGUAGES, d.language),
+    separator: sanitizeEnum(r.separator, USERNAME_SEPARATORS, d.separator as '' | '-' | '_' | '.'),
+    capitalize: sanitizeBoolean(r.capitalize, d.capitalize),
+    digitCount: sanitizeInt(r.digitCount, d.digitCount, 0, USERNAME_DIGITS_MAX),
+  };
+}
+
 /** Builds a valid Settings object from untrusted input. */
 export function sanitizeSettings(raw: unknown): Settings {
   const d = defaultSettings();
@@ -158,6 +183,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     random: sanitizeRandom(raw.random, d.random),
     passphrase: sanitizePassphrase(raw.passphrase, d.passphrase),
     pronounceable: sanitizePronounceable(raw.pronounceable, d.pronounceable),
+    username: sanitizeUsername(raw.username, d.username),
   };
 }
 
