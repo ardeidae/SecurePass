@@ -1,5 +1,6 @@
 import type { StrengthReport } from '../core/strength-estimator';
 import type { StrengthRequest, StrengthResponse } from '../workers/strength.worker';
+import { getLocale } from '../i18n';
 
 /** Resolves once the page has loaded and the main thread is idle. */
 function whenIdle(): Promise<void> {
@@ -69,6 +70,7 @@ export class StrengthService {
         this.getWorker().postMessage({
           id,
           password,
+          locale: getLocale(),
         } satisfies StrengthRequest);
       });
     });

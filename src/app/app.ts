@@ -9,11 +9,15 @@ import { PasswordDisplay } from '../components/password-display';
 import { PasswordStrength } from '../components/password-strength';
 import { SettingsPanel } from '../components/settings-panel';
 import { ModeTabs } from '../components/mode-tabs';
-import { describeRandomPool, generateRandomPassword } from '../core/password-generator';
+import {
+  analyzeRandomConfig,
+  describeRandomPool,
+  generateRandomPassword,
+} from '../core/password-generator';
 import { CharacterPool } from '../components/character-pool';
-import { generatePassphrase } from '../core/passphrase-generator';
-import { generatePronounceable } from '../core/pronounceable-generator';
-import { generateUsername } from '../core/username-generator';
+import { analyzePassphraseConfig, generatePassphrase } from '../core/passphrase-generator';
+import { analyzePronounceableConfig, generatePronounceable } from '../core/pronounceable-generator';
+import { analyzeUsernameConfig, generateUsername } from '../core/username-generator';
 import { copyToClipboard } from '../services/clipboard';
 import { loadSettings, resetSettings, saveSettings } from '../services/settings-storage';
 import { StrengthService } from '../services/strength';
@@ -21,11 +25,14 @@ import { applyTheme } from '../services/theme';
 import { loadWordlist } from '../services/wordlists';
 import { registerServiceWorker } from '../services/service-worker';
 import { InstallService } from '../services/install';
-import type { GenerationResult, GeneratorMode, Result } from '../types/generator';
-import { t } from '../i18n';
+import type { ConfigAnalysis, GenerationResult, GeneratorMode, Result } from '../types/generator';
+import { getLocale, isLocale, loadLocale, setLocale, t, type Locale } from '../i18n';
 import { applyStaticTranslations } from '../i18n/dom';
 import type { Settings, ThemePreference } from '../types/settings';
 import { effectiveRandomOptions } from './options';
+
+/** Language names, each written in its own language. */
+const LOCALE_NAMES: Record<Locale, string> = { fr: 'Français', en: 'English' };
 
 installTrustedTypesPolicy();
 // Created early: `beforeinstallprompt` may fire before the interface is ready.
@@ -55,7 +62,10 @@ class App {
   private copyResetTimer: number | undefined;
 
   constructor() {
+    // The catalogue was loaded by start(); if it could not be, the page stays in French.
+    if (!setLocale(this.settings.locale)) this.settings = { ...this.settings, locale: getLocale() };
     applyStaticTranslations();
+    document.documentElement.classList.remove('i18n-pending');
     hydrateIcons();
     applyTheme(this.settings.theme);
 
@@ -90,6 +100,7 @@ class App {
     });
 
     this.bindActions();
+    this.renderLocale();
     this.renderTheme();
     this.renderModeNote();
     this.renderPool();
@@ -133,7 +144,7 @@ class App {
       void this.copy();
     });
     $('#reset-settings').addEventListener('click', () => {
-      this.reset();
+      void this.reset();
     });
 
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-value]')) {
@@ -153,6 +164,18 @@ class App {
       const next = buttons[(index + delta + buttons.length) % buttons.length];
       next?.focus();
       if (next?.dataset.themeValue) this.setTheme(next.dataset.themeValue as ThemePreference);
+    });
+
+    window.matchMedia('(max-width: 420px)').addEventListener('change', () => {
+      this.renderLocale();
+    });
+    const localeSelect = $('#locale-select', HTMLSelectElement);
+    localeSelect.addEventListener('change', () => {
+      const locale = localeSelect.value;
+      if (!isLocale(locale)) return;
+      void this.changeLocale(locale).then((changed) => {
+        if (changed) this.update(this.settings, true);
+      });
     });
 
     this.bindInstall();
@@ -203,12 +226,13 @@ class App {
     });
   }
 
-  /** Every preference is reset (theme included) and the stored entry is removed. */
-  private reset(): void {
+  /** Every preference is reset (theme and language included) and the stored entry is removed. */
+  private async reset(): Promise<void> {
     window.clearTimeout(this.saveTimer);
     this.settings = resetSettings();
     applyTheme(this.settings.theme);
     this.renderTheme();
+    await this.changeLocale(this.settings.locale);
     this.panel.setSettings(this.settings);
     this.tabs.setMode(this.settings.mode);
     this.display.setMasked(this.settings.maskByDefault);
@@ -222,6 +246,98 @@ class App {
 
   private valueKind(): 'password' | 'username' {
     return this.settings.mode === 'username' ? 'username' : 'password';
+  }
+
+  /**
+   * Switches the interface language. Every text is translated in place: the
+   * displayed value is kept (not regenerated), its messages are recomputed.
+   */
+  private async changeLocale(locale: Locale): Promise<boolean> {
+    try {
+      await loadLocale(locale);
+    } catch {
+      // Catalogue unavailable (offline before it was cached): keep the current language.
+    }
+    if (!setLocale(locale)) {
+      this.settings = { ...this.settings, locale: getLocale() };
+      this.renderLocale();
+      return false;
+    }
+    this.settings = { ...this.settings, locale };
+    applyStaticTranslations();
+    this.renderLocale();
+    this.renderInstallButton();
+    this.renderModeNote();
+    this.renderPool();
+    void this.refreshMessages();
+    return true;
+  }
+
+  private renderLocale(): void {
+    const select = $('#locale-select', HTMLSelectElement);
+    select.value = this.settings.locale;
+    // Each language is written in itself; small screens show its code to save room.
+    const compact = window.matchMedia('(max-width: 420px)').matches;
+    for (const option of select.options) {
+      const name = LOCALE_NAMES[option.value as Locale];
+      option.textContent = compact ? option.value.toUpperCase() : name;
+      option.title = name;
+    }
+    // One manifest per language: the app is installed with the name of the chosen language.
+    const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const href = manifest?.getAttribute('href');
+    if (manifest && href) {
+      const file =
+        this.settings.locale === 'en' ? 'manifest.en.webmanifest' : 'manifest.webmanifest';
+      manifest.setAttribute('href', href.replace(/manifest(\.en)?\.webmanifest$/, file));
+    }
+  }
+
+  private analyze(): Promise<Result<ConfigAnalysis>> | Result<ConfigAnalysis> {
+    switch (this.settings.mode) {
+      case 'random':
+        return this.settings.pronounceable.enabled
+          ? analyzePronounceableConfig(this.settings.pronounceable)
+          : analyzeRandomConfig(effectiveRandomOptions(this.settings.random));
+      case 'passphrase':
+        return loadWordlist(this.settings.passphrase.language).then((words) =>
+          analyzePassphraseConfig(this.settings.passphrase, words),
+        );
+      case 'username':
+        return loadWordlist(this.settings.username.language).then((words) =>
+          analyzeUsernameConfig(this.settings.username, words),
+        );
+    }
+  }
+
+  /** Re-renders errors, warnings, entropy and the strength estimate of the current value. */
+  private async refreshMessages(): Promise<void> {
+    const id = ++this.generation;
+    const value = this.display.value;
+    let result: Result<ConfigAnalysis>;
+    try {
+      result = await this.analyze();
+    } catch {
+      result = { ok: false, errors: [t('errors.generation')] };
+    }
+    if (id !== this.generation) return;
+    if (!result.ok) {
+      this.renderErrors(result.errors);
+      return;
+    }
+    this.renderWarnings(result.value.warnings);
+    if (value === '') {
+      this.strength.setEntropy(null);
+      this.strength.clear();
+      return;
+    }
+    this.strength.setEntropy(result.value.entropyBits);
+    if (this.valueKind() === 'username') return;
+    this.strength.setPending();
+    const report = await this.strengthService.estimate(value);
+    if (id !== this.generation) return;
+    if (report) this.strength.setReport(report);
+    else this.strength.setUnavailable();
   }
 
   private renderErrors(errors: readonly string[]): void {
@@ -363,4 +479,14 @@ class App {
   }
 }
 
-new App();
+/** Loads the catalogue of the saved (or browser) language, then starts the application. */
+async function start(): Promise<void> {
+  try {
+    await loadLocale(loadSettings().locale);
+  } catch {
+    // Catalogue unavailable: the application starts in French.
+  }
+  new App();
+}
+
+void start();

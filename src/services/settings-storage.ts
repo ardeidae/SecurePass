@@ -25,6 +25,7 @@ import {
   USERNAME_WORDS_MIN,
 } from '../core/username-generator';
 import { GENERATOR_MODES } from '../types/generator';
+import { LOCALES, detectLocale } from '../i18n';
 import {
   SETTINGS_SCHEMA_VERSION,
   type Capitalization,
@@ -55,6 +56,7 @@ export function defaultSettings(): Settings {
   return {
     version: SETTINGS_SCHEMA_VERSION,
     theme: 'auto',
+    locale: detectLocale(typeof navigator === 'undefined' ? undefined : navigator.languages),
     mode: 'random',
     maskByDefault: false,
     random: {
@@ -168,16 +170,18 @@ function sanitizeUsername(raw: unknown, d: UsernameOptions): UsernameOptions {
 export function sanitizeSettings(raw: unknown): Settings {
   const d = defaultSettings();
   if (!isPlainObject(raw) || raw.version !== SETTINGS_SCHEMA_VERSION) {
-    // Unknown or future schema: only the theme is kept if valid.
+    // Unknown or future schema: only the theme and language are kept if valid.
     if (!isPlainObject(raw)) return d;
     return {
       ...d,
       theme: sanitizeEnum(raw.theme, THEMES, d.theme),
+      locale: sanitizeEnum(raw.locale, LOCALES, d.locale),
     };
   }
   return {
     version: SETTINGS_SCHEMA_VERSION,
     theme: sanitizeEnum(raw.theme, THEMES, d.theme),
+    locale: sanitizeEnum(raw.locale, LOCALES, d.locale),
     mode: sanitizeEnum(raw.mode, GENERATOR_MODES, d.mode),
     maskByDefault: sanitizeBoolean(raw.maskByDefault, d.maskByDefault),
     random: sanitizeRandom(raw.random, d.random),

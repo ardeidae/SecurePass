@@ -7,7 +7,7 @@
  * Messages may contain **bold** and `code`: they are rendered as <strong> and
  * <code> nodes built with textContent, never parsed as HTML.
  */
-import { hasMessage, t, type MessageKey } from './index';
+import { getLocale, hasMessage, t, type MessageKey } from './index';
 
 const INLINE = /\*\*(.+?)\*\*|`(.+?)`/g;
 
@@ -52,6 +52,7 @@ function message(key: string | undefined): string | null {
 }
 
 export function applyStaticTranslations(root: Document = document): void {
+  root.documentElement.lang = getLocale();
   root.title = message('meta.title') ?? root.title;
   root.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'));
 

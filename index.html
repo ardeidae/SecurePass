@@ -21,7 +21,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- Applies the saved theme before first paint (external file: no inline script under CSP). -->
+    <!-- Applies the saved theme and language before first paint (external file: no inline script under CSP). -->
     <script src="/theme-init.js"></script>
     <script type="module" src="/src/app/app.ts"></script>
   </head>
@@ -83,6 +83,18 @@
               <span class="visually-hidden" data-i18n="theme.auto">Automatique</span>
             </button>
           </div>
+          <label class="locale-picker">
+            <span class="icon" data-icon="languages" aria-hidden="true"></span>
+            <select
+              class="locale-select"
+              id="locale-select"
+              aria-label="Langue de l’interface"
+              data-i18n-attr="aria-label:locale.label"
+            >
+              <option value="fr" lang="fr" translate="no">Français</option>
+              <option value="en" lang="en" translate="no">English</option>
+            </select>
+          </label>
           <button type="button" class="button button-ghost" id="install-open" hidden>
             <span class="icon" data-icon="download" aria-hidden="true"></span>
             <span class="sr-only-sm" data-i18n="install.label">Installer</span>
@@ -898,8 +910,8 @@
             Aucun mot de passe n’est enregistré : ni stockage local, ni historique, ni journal.
           </li>
           <li data-i18n="privacy.does4">
-            Seuls vos réglages (longueur, options, thème…) sont conservés dans le stockage local de
-            votre navigateur.
+            Seuls vos réglages (longueur, options, thème, langue…) sont conservés dans le stockage
+            local de votre navigateur.
           </li>
           <li data-i18n="privacy.does5">
             Aucun cookie, aucune mesure d’audience, aucun traceur, aucune télémétrie.

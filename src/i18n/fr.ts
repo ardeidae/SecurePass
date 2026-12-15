@@ -1,5 +1,5 @@
 /**
- * French messages.
+ * French messages (reference catalogue: `en.ts` must provide the same keys).
  *
  * Static texts of index.html are written in French in the page itself and must
  * match this catalogue (checked by tests/unit/i18n.test.ts). Inline markup is
@@ -12,6 +12,9 @@ export const fr = {
   'meta.title': 'SecurePass – Générateur de mots de passe local et sécurisé',
   'meta.description':
     'Générez des mots de passe, phrases secrètes et mots de passe prononçables robustes, 100 % dans votre navigateur : sans serveur, sans tracking, utilisable hors ligne.',
+
+  // Language selector
+  'locale.label': 'Langue de l’interface',
 
   // Header
   'header.skip': 'Aller au générateur',
@@ -202,7 +205,7 @@ export const fr = {
   'privacy.does3':
     'Aucun mot de passe n’est enregistré : ni stockage local, ni historique, ni journal.',
   'privacy.does4':
-    'Seuls vos réglages (longueur, options, thème…) sont conservés dans le stockage local de votre navigateur.',
+    'Seuls vos réglages (longueur, options, thème, langue…) sont conservés dans le stockage local de votre navigateur.',
   'privacy.does5': 'Aucun cookie, aucune mesure d’audience, aucun traceur, aucune télémétrie.',
   'privacy.does6': 'Après installation, l’application fonctionne entièrement hors ligne.',
   'privacy.limits': 'Limites à connaître',

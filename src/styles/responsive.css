@@ -63,6 +63,17 @@
   }
 }
 
+/* Small screens: the language selector shows the code of the current language (FR, EN). */
+@media (max-width: 420px) {
+  .locale-picker .icon {
+    display: none;
+  }
+
+  .locale-select {
+    padding: 0 0.4rem;
+  }
+}
+
 /* Very small screens: the logo alone identifies the application (the link keeps its label). */
 @media (max-width: 420px) {
   .brand-name {

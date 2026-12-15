@@ -9,6 +9,7 @@
  * which would query a remote API, is deliberately NOT installed.
  */
 import type { ZxcvbnFactory, ZxcvbnResult } from '@zxcvbn-ts/core';
+import type { Locale } from '../i18n';
 
 export type StrengthScore = 0 | 1 | 2 | 3 | 4;
 
@@ -39,13 +40,13 @@ export interface StrengthEstimator {
   estimate(password: string): StrengthReport;
 }
 
-let factory: Promise<ZxcvbnFactory> | undefined;
+const factories = new Map<Locale, Promise<ZxcvbnFactory>>();
 
 /**
- * Both dictionaries are always used: a password may mix languages. The feedback
- * and crack time texts are in French.
+ * Both dictionaries are always used (a password may mix languages); only the
+ * feedback and crack time texts depend on the interface language.
  */
-async function loadFactory(): Promise<ZxcvbnFactory> {
+async function loadFactory(locale: Locale): Promise<ZxcvbnFactory> {
   const [core, common, fr, en] = await Promise.all([
     import('@zxcvbn-ts/core'),
     import('@zxcvbn-ts/language-common'),
@@ -53,7 +54,7 @@ async function loadFactory(): Promise<ZxcvbnFactory> {
     import('@zxcvbn-ts/language-en'),
   ]);
   return new core.ZxcvbnFactory({
-    translations: fr.translations,
+    translations: locale === 'fr' ? fr.translations : en.translations,
     graphs: common.adjacencyGraphs,
     dictionary: { ...common.dictionary, ...fr.dictionary, ...en.dictionary },
     useLevenshteinDistance: true,
@@ -61,12 +62,16 @@ async function loadFactory(): Promise<ZxcvbnFactory> {
   });
 }
 
-export async function createStrengthEstimator(): Promise<StrengthEstimator> {
-  factory ??= loadFactory();
-  const zxcvbn = await factory;
+export async function createStrengthEstimator(locale: Locale = 'fr'): Promise<StrengthEstimator> {
+  let factoryPromise = factories.get(locale);
+  if (!factoryPromise) {
+    factoryPromise = loadFactory(locale);
+    factories.set(locale, factoryPromise);
+  }
+  const factory = await factoryPromise;
   return {
     estimate(password: string): StrengthReport {
-      return toReport(zxcvbn.check(password.slice(0, STRENGTH_MAX_LENGTH)));
+      return toReport(factory.check(password.slice(0, STRENGTH_MAX_LENGTH)));
     },
   };
 }

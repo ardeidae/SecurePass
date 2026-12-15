@@ -26,6 +26,7 @@ for (const required of [
   'index.html',
   'sw.js',
   'manifest.webmanifest',
+  'manifest.en.webmanifest',
   'favicon.svg',
   'theme-init.js',
   'icons/icon-192.png',

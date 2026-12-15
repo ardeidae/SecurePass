@@ -5,10 +5,12 @@
  * no storage, no logging.
  */
 import { createStrengthEstimator, type StrengthReport } from '../core/strength-estimator';
+import { isLocale, type Locale } from '../i18n';
 
 export interface StrengthRequest {
   readonly id: number;
   readonly password: string;
+  readonly locale: Locale;
 }
 
 export type StrengthResponse =
@@ -18,8 +20,8 @@ export type StrengthResponse =
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 
 scope.addEventListener('message', (event: MessageEvent<StrengthRequest>) => {
-  const { id, password } = event.data;
-  createStrengthEstimator()
+  const { id, password, locale } = event.data;
+  createStrengthEstimator(isLocale(locale) ? locale : 'fr')
     .then((estimator) => {
       scope.postMessage({
         id,

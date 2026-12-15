@@ -60,6 +60,7 @@ describe('settings storage', () => {
     expect(raw).not.toContain('history');
     expect(raw).not.toContain('secret');
     expect(Object.keys(JSON.parse(raw) as object).sort()).toEqual([
+      'locale',
       'maskByDefault',
       'mode',
       'passphrase',

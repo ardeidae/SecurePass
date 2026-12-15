@@ -838,6 +838,41 @@ ul.alert {
   margin: 0.25rem 0 0 1.75rem;
 }
 
+.locale-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.locale-picker .icon {
+  position: absolute;
+  left: 0.6rem;
+  pointer-events: none;
+  color: var(--text-muted);
+}
+
+.locale-select {
+  min-height: 40px;
+  padding: 0 0.6rem 0 2.1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.locale-select:hover {
+  border-color: var(--border-strong);
+}
+
+.locale-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .metric-title a {
   color: inherit;
   text-decoration: underline;

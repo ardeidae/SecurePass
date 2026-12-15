@@ -103,3 +103,8 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Page being translated before first paint (see public/theme-init.js). */
+.i18n-pending body {
+  visibility: hidden;
+}

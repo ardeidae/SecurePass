@@ -1,20 +1,26 @@
 import { expect, secret, test, waitForStrength } from './fixtures';
 
-test('serves a complete web app manifest', async ({ request }) => {
-  const response = await request.get('./manifest.webmanifest');
-  expect(response.ok()).toBe(true);
-  const manifest = (await response.json()) as Record<string, unknown>;
-  expect(manifest.lang).toBe('fr');
-  expect(manifest).toMatchObject({
-    short_name: 'SecurePass',
-    display: 'standalone',
-    start_url: './',
+for (const [file, lang] of [
+  ['manifest.webmanifest', 'fr'],
+  ['manifest.en.webmanifest', 'en-US'],
+] as const) {
+  test(`serves a complete web app manifest (${lang})`, async ({ request }) => {
+    const response = await request.get(`./${file}`);
+    expect(response.ok()).toBe(true);
+    const manifest = (await response.json()) as Record<string, unknown>;
+    expect(manifest.lang).toBe(lang);
+    expect(manifest.id).toBe('./'); // Same app whatever the language.
+    expect(manifest).toMatchObject({
+      short_name: 'SecurePass',
+      display: 'standalone',
+      start_url: './',
+    });
+    const icons = manifest.icons as { src: string; sizes: string; purpose: string }[];
+    expect(icons.some((i) => i.sizes === '192x192')).toBe(true);
+    expect(icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable')).toBe(true);
+    for (const icon of icons) expect((await request.get(`./${icon.src}`)).ok()).toBe(true);
   });
-  const icons = manifest.icons as { src: string; sizes: string; purpose: string }[];
-  expect(icons.some((i) => i.sizes === '192x192')).toBe(true);
-  expect(icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable')).toBe(true);
-  for (const icon of icons) expect((await request.get(`./${icon.src}`)).ok()).toBe(true);
-});
+}
 
 test('sends the security headers', async ({ request }) => {
   const response = await request.get('./');

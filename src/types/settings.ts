@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n';
 import type { GeneratorMode } from './generator';
 
 export type ThemePreference = 'light' | 'dark' | 'auto';
@@ -74,6 +75,8 @@ export const SETTINGS_SCHEMA_VERSION = 1;
 export interface Settings {
   version: typeof SETTINGS_SCHEMA_VERSION;
   theme: ThemePreference;
+  /** Interface language. */
+  locale: Locale;
   mode: GeneratorMode;
   /** Whether the generated value is masked when the application starts. */
   maskByDefault: boolean;

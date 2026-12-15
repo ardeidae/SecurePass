@@ -49,3 +49,14 @@ describe('strength estimator (zxcvbn-ts, local)', () => {
     expect(performance.now() - start).toBeLessThan(5000);
   });
 });
+
+describe('strength estimator in English', () => {
+  it('gives its feedback in English, with the same score', async () => {
+    const english = await createStrengthEstimator('en');
+    const report = english.estimate('password');
+    expect(report.score).toBe(estimator.estimate('password').score);
+    expect(report.warning).toBeTruthy();
+    expect(report.warning).not.toMatch(/[éèà]/);
+    expect(report.crackTimeDisplay).not.toEqual(estimator.estimate('password').crackTimeDisplay);
+  }, 60_000);
+});
