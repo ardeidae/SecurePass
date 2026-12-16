@@ -267,6 +267,7 @@ class App {
     applyStaticTranslations();
     this.renderLocale();
     this.renderInstallButton();
+    this.renderValueKind();
     this.renderModeNote();
     this.renderPool();
     void this.refreshMessages();
@@ -399,10 +400,12 @@ class App {
     $('#pronounceable-note').hidden = !(
       this.settings.mode === 'random' && this.settings.pronounceable.enabled
     );
-    this.renderValueKind();
   }
 
-  /** Labels of the result (password or username). */
+  /**
+   * Labels of the result (password or username). Applied with the value of the new
+   * mode, so that they never describe the value of the previous one.
+   */
   private renderValueKind(): void {
     const kind = this.valueKind();
     this.display.setKind(kind);
@@ -436,6 +439,7 @@ class App {
       result = { ok: false, errors: [t('errors.generation')] };
     }
     if (id !== this.generation) return; // Superseded by a newer request.
+    this.renderValueKind();
 
     if (!result.ok) {
       this.renderErrors(result.errors);
