@@ -1,0 +1,40 @@
+# Weekly dependency updates. Every pull request runs the full CI before it can be merged.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Paris
+    # Supply chain: only propose versions published for a few days, so that a compromised
+    # release has time to be detected and unpublished before it reaches this project.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Tooling moves together; runtime dependencies (zxcvbn-ts, Lucide) stay separate
+      # so that each one is reviewed on its own.
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+      typescript-eslint:
+        patterns: [typescript, typescript-eslint, '@typescript-eslint/*']
+        update-types: [major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Paris
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
