@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cspHeader, cspMeta, securityHeaders } from '../../config/security-headers';
 
@@ -30,5 +31,12 @@ describe('security headers', () => {
     );
     const hsts = /max-age=(\d+)/.exec(securityHeaders['Strict-Transport-Security'] ?? '');
     expect(Number(hsts?.[1])).toBeGreaterThanOrEqual(15_768_000); // >= 6 months
+  });
+
+  it('keeps the Nginx example in sync', () => {
+    const snippet = readFileSync('docs/deploy/nginx-security-headers.conf', 'utf8');
+    for (const [name, value] of Object.entries(securityHeaders)) {
+      expect(snippet).toContain(`add_header ${name} "${value}" always;`);
+    }
   });
 });

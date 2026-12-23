@@ -5,7 +5,8 @@
  *   also applies on hosts that cannot send HTTP headers (GitHub Pages).
  *   frame-ancestors is not allowed in a <meta> CSP and is only sent as a header.
  * - `securityHeaders` is sent by `vite preview` (and therefore checked by the
- *   end-to-end tests). Production servers must send the same headers.
+ *   end-to-end tests) and mirrored in docs/deploy/nginx-security-headers.conf,
+ *   the configuration used in production (kept in sync by a unit test).
  */
 const cspDirectives: [string, string][] = [
   ['default-src', "'none'"],
