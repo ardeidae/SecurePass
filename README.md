@@ -159,7 +159,8 @@ third-party URLs, `eval`, `Math.random`, `innerHTML` and source maps, the consis
 precache and the size budgets (initial JavaScript < 30 KiB gzip, CSS < 10 KiB gzip).
 
 The initial JavaScript weighs about **19 KiB gzip**. The English catalogue is only loaded for an
-English interface, and the zxcvbn dictionaries (≈ 2.3 MB uncompressed) only inside the Web Worker,
+English interface: `theme-init.js` preloads it with the application, whose chunk address the build
+writes in the page (`<meta name="securepass-locale">`). The zxcvbn dictionaries (≈ 2.3 MB uncompressed) only inside the Web Worker,
 once the page is interactive.
 
 ## Tests
@@ -322,7 +323,8 @@ src/
   core/         crypto-random, password-generator, passphrase-generator,
                 pronounceable-generator, username-generator, strength-estimator, entropy
                                                                      ← DOM-free
-  i18n/         fr.ts (reference catalogue), en.ts, index.ts (t()), dom.ts (static texts)
+  i18n/         locales.ts (supported languages), fr.ts (reference catalogue), en.ts,
+                index.ts (t()), dom.ts (static texts)
   services/     settings-storage, clipboard, theme, strength (worker client), wordlists,
                 service-worker (registration), install, trusted-types
   workers/      strength.worker.ts (zxcvbn-ts off the main thread)
@@ -346,7 +348,9 @@ typed against `fr.ts`: a missing key or a forgotten parameter is a compile error
 `tests/unit/i18n.test.ts` checks that the HTML matches the French catalogue and that no text or
 accessible label is left out. To add a text: a key in `fr.ts` and `en.ts`, then `data-i18n` in the
 page. Messages contain no HTML: only `**bold**` and `` `code` `` are recognized, and rendered with
-`createElement`/`textContent`.
+`createElement`/`textContent`. To add a language, follow the checklist at the top of
+`src/i18n/locales.ts`: the build lists it in the page, and `theme-init.js` detects and preloads it
+without any change.
 
 ## Contributing
 

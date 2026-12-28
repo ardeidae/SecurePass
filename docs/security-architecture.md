@@ -125,7 +125,9 @@ length (a unit test shows it).
   same-origin script URLs (worker, service worker) and provides neither `createHTML` nor
   `createScript`: any HTML injection would fail.
 - **No inline script**: the theme and the language are applied before the first paint by an
-  external file (`public/theme-init.js`).
+  external file (`public/theme-init.js`). It also preloads the catalogue of the language, a
+  same-origin chunk whose address the build writes in the page (`<link rel="modulepreload">` is
+  not a Trusted Types sink, and `verify:build` checks that the address is a file of the build).
 - **DOM**: only `textContent`, `createElement` and `replaceChildren`. ESLint forbids `innerHTML`,
   `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` and `new Function`.
 - **Translations**: the catalogues (`src/i18n/`) are bundled code, not loaded data. They contain no

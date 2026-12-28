@@ -62,6 +62,39 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
 if (/<style\b/.test(html) || /\sstyle="/.test(html)) fail('index.html: inline style found');
 if (/\son[a-z]+="/.test(html)) fail('index.html: inline event handler found');
 
+// Locale tags read by theme-init.js: listed before it, each catalogue a same-origin file of
+// the build, one default language, one manifest per language other than the page's.
+const pageLocale = html.match(/<html lang="([a-z]+)"/)?.[1];
+const localeTags = [...html.matchAll(/<meta name="securepass-locale" ([^>]*)\/>/g)].map(
+  ([, attrs]) => ({
+    locale: attrs.match(/content="([a-z]+)"/)?.[1],
+    catalogue: attrs.match(/data-catalogue="([^"]+)"/)?.[1],
+    isDefault: /\bdata-default\b/.test(attrs),
+  }),
+);
+if (localeTags.length < 2) fail('index.html: locale tags missing');
+if (localeTags.filter((tag) => tag.isDefault).length !== 1) {
+  fail('index.html: exactly one default locale expected');
+}
+if (html.lastIndexOf('name="securepass-locale"') > html.indexOf('theme-init.js')) {
+  fail('index.html: the locale tags must come before theme-init.js');
+}
+for (const { locale, catalogue } of localeTags) {
+  if (!locale) fail('index.html: locale tag without a valid locale');
+  else if (locale === pageLocale) {
+    if (catalogue) fail(`index.html: the page locale "${locale}" must not have a catalogue chunk`);
+  } else {
+    const file =
+      catalogue?.startsWith('/') && !catalogue.startsWith('//')
+        ? files.find((f) => catalogue.endsWith(`/${f}`))
+        : undefined;
+    if (!file) fail(`index.html: catalogue of "${locale}" missing or not a file of the build`);
+    if (!files.includes(`manifest.${locale}.webmanifest`)) {
+      fail(`Missing file: manifest.${locale}.webmanifest`);
+    }
+  }
+}
+
 // 3. Text assets: no third-party URL, no dangerous sink, no source map.
 // SVG namespace, and the link to the zxcvbn-ts project (a link the user may follow, never a
 // resource loaded by the page: the CSP would block it anyway).

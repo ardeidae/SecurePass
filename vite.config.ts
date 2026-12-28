@@ -4,6 +4,7 @@ import { join, relative, sep } from 'node:path';
 import { transformWithOxc, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { cspMeta, securityHeaders } from './config/security-headers.ts';
+import { DEFAULT_LOCALE, LOCALES, PAGE_LOCALE } from './src/i18n/locales.ts';
 
 /** Base path, e.g. `/SecurePass/` for GitHub Pages project sites. */
 function resolveBase(): string {
@@ -37,6 +38,50 @@ function cspPlugin(): Plugin {
           injectTo: 'head-prepend',
         },
       ],
+    },
+  };
+}
+
+/**
+ * Lists the supported locales in the page for public/theme-init.js, which runs before
+ * the application: one `<meta name="securepass-locale">` per locale, with the URL of
+ * its catalogue chunk, so that the script can preload the one of the detected language.
+ */
+function localesPlugin(): Plugin {
+  let base = '/';
+  return {
+    name: 'securepass:locales',
+    configResolved(config) {
+      base = config.base;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const tags = LOCALES.map((locale) => {
+          let tag = `<meta name="securepass-locale" content="${locale}"`;
+          if (locale === DEFAULT_LOCALE) tag += ' data-default';
+          // In development there is no bundle: nothing to preload.
+          if (ctx.bundle && locale !== PAGE_LOCALE) {
+            const chunk = Object.values(ctx.bundle).find(
+              (output) =>
+                output.type === 'chunk' &&
+                output.isDynamicEntry &&
+                output.facadeModuleId?.endsWith(`/src/i18n/${locale}.ts`),
+            );
+            if (!chunk) throw new Error(`No separate chunk for the "${locale}" catalogue.`);
+            tag += ` data-catalogue="${base}${chunk.fileName}"`;
+          }
+          return `${tag} />`;
+        });
+        // Before theme-init.js, which reads them as soon as it runs.
+        // Optional comment line, then the script tag.
+        const script =
+          /^([ \t]*)(?:<!--.*-->\n[ \t]*)?<script src="[^"]*theme-init\.js"><\/script>/m;
+        const match = script.exec(html);
+        if (!match) throw new Error('index.html must load theme-init.js.');
+        const indent = match[1] ?? '';
+        return html.replace(script, `${tags.map((tag) => `${indent}${tag}\n`).join('')}$&`);
+      },
     },
   };
 }
@@ -88,7 +133,7 @@ function serviceWorkerPlugin(): Plugin {
 
 export default defineConfig({
   base: resolveBase(),
-  plugins: [cspPlugin(), serviceWorkerPlugin()],
+  plugins: [cspPlugin(), localesPlugin(), serviceWorkerPlugin()],
   build: {
     target: 'es2022',
     sourcemap: false,

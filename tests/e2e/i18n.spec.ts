@@ -93,6 +93,20 @@ test.describe('English browser', () => {
     await expect(page.locator('#toast-region')).toContainText('New username generated.');
   });
 
+  test('preloads the English catalogue with the application', async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+    await page.goto('./');
+    const catalogue = await page
+      .locator('meta[name="securepass-locale"][content="en"]')
+      .getAttribute('data-catalogue');
+    expect(catalogue).toMatch(/\/assets\/en-[\w-]+\.js$/);
+    await expect(page.locator(`link[rel="modulepreload"][href="${catalogue}"]`)).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Password generator');
+    // Fetched once: the application imports the preloaded module.
+    expect(requested.filter((path) => path === catalogue)).toHaveLength(1);
+  });
+
   test('has no WCAG 2.2 AA violation in English', async ({ page }) => {
     await page.goto('./');
     await waitForStrength(page);
@@ -109,6 +123,18 @@ test.describe('English browser', () => {
       await expectNoHorizontalOverflow(page);
     }
   });
+});
+
+test('does not load the English catalogue for a French reader', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+  await page.goto('./');
+  await waitForStrength(page);
+  const catalogue = await page
+    .locator('meta[name="securepass-locale"][content="en"]')
+    .getAttribute('data-catalogue');
+  await expect(page.locator('link[rel="modulepreload"]')).toHaveCount(0);
+  expect(requested).not.toContain(catalogue);
 });
 
 test('translates the links and points to the manifest of the language', async ({ page }) => {
