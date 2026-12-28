@@ -47,23 +47,45 @@ Remove `includeSubDomains` if a subdomain must stay on HTTP.
 
 ## Nginx (VPS)
 
+**Prerequisites:** a domain name whose DNS record already points to the VPS (Let's Encrypt
+checks it), SSH access, and Nginx and Certbot installed. On Debian or Ubuntu:
+
+```bash
+sudo apt install nginx certbot python3-certbot-nginx
+sudo mkdir -p /var/www/securepass
+sudo chown "$USER" /var/www/securepass   # the account used by rsync
+```
+
 **Installation, once:**
 
-1. Copy `docs/deploy/nginx-security-headers.conf` to
-   `/etc/nginx/snippets/securepass-headers.conf`.
-2. Copy `docs/deploy/nginx.conf` to `/etc/nginx/sites-available/securepass` and adapt the domain,
-   the certificates (for example Let's Encrypt with `certbot certonly --webroot` or `--nginx`) and
-   the root `/var/www/securepass`.
-3. Enable the site, check, then reload:
+1. Copy the two configuration files to the VPS, for example with
+   `scp docs/deploy/nginx*.conf user@vps:/tmp/`.
+2. Install `nginx-security-headers.conf` as `/etc/nginx/snippets/securepass-headers.conf`.
+3. Install `nginx.conf` as `/etc/nginx/sites-available/securepass` and adapt the domain
+   (`securepass.example.org`), the certificate paths and, if needed, the root
+   `/var/www/securepass`.
+4. Obtain the certificates, for example with `sudo certbot certonly --nginx -d your-domain.example`
+   (renewal is automatic).
+5. Enable the site, check, then reload:
 
    ```bash
    sudo ln -s /etc/nginx/sites-available/securepass /etc/nginx/sites-enabled/
    sudo nginx -t && sudo systemctl reload nginx
    ```
 
-**Releasing a version** (from a workstation or the CI, after `npm run check`):
+**Getting a build.** The repository does not contain the built site (`dist/` is generated, not
+versioned). Either:
+
+- build it yourself, which is recommended: `npm ci && npm run build && npm run verify:build`
+  (Node.js version from `.nvmrc`);
+- or download the `dist` artifact of a successful CI run (_Actions_ → the run → _Artifacts_). It
+  is built for the root path `/`, only uploaded once every check passed, and kept for 7 days.
+  Unzip it before uploading.
+
+**Releasing a version**, from a workstation:
 
 ```bash
+git pull
 npm ci && npm run build && npm run verify:build
 rsync -av --delete dist/ user@vps:/var/www/securepass/
 ```

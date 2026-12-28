@@ -222,6 +222,26 @@ Edge, Android: it opens the browser's installation prompt). On iPhone and iPad, 
 cannot be triggered by a script, it opens a "Share → Add to Home Screen" help. The button
 disappears once the application is installed.
 
+**Where it is installed.** A PWA has no executable: the browser creates an application shortcut
+and keeps the site's files in its own profile (the service worker cache).
+
+- Chrome or Edge on Linux: an entry in the applications menu (a `.desktop` file in
+  `~/.local/share/applications/`).
+- Windows: an entry in the Start menu, plus a desktop shortcut if you ask for one.
+- macOS: an application in `~/Applications/Chrome Apps/` (Chrome) or in the Dock (Safari).
+- Android, iPhone and iPad: an icon on the home screen.
+
+**Using it offline.** Start it from that icon or menu entry, like any application: the service
+worker serves every file from the cache, without the network. Opening the site's address in the
+same browser works offline too.
+
+- One visit online is needed to fill the cache (installing implies one).
+- Clearing the site data or uninstalling the application deletes the cache: the next start then
+  needs the network again.
+- Each address is a separate application: a copy installed from GitHub Pages and one installed from
+  your own server do not share anything.
+- Updates are downloaded when the application is opened online; it then offers to reload.
+
 To test the installation by hand: `npm run build && npm run preview`, open
 <http://localhost:4173>, install the application from the browser, then switch to airplane mode.
 
