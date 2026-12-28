@@ -220,11 +220,11 @@ export function resolveRandomConfig(options: RandomPasswordOptions): Result<Reso
   pushCategory('digits', [...DIGITS]);
   pushCategory('symbols', symbolChars);
 
-  if (options.useCustomAlphabet) {
-    const raw = uniqueCodePoints(options.customAlphabet);
-    if (raw.length === 0) {
-      errors.push(t('random.customEmpty'));
-    } else if (raw.length > CUSTOM_ALPHABET_MAX) {
+  // An empty custom alphabet adds nothing: it is ignored, like an unchecked box.
+  const customRaw = options.useCustomAlphabet ? uniqueCodePoints(options.customAlphabet) : [];
+  if (customRaw.length > 0) {
+    const raw = customRaw;
+    if (raw.length > CUSTOM_ALPHABET_MAX) {
       errors.push(
         t('check.maxChars', { label: categoryLabel('custom'), max: CUSTOM_ALPHABET_MAX }),
       );
@@ -245,7 +245,8 @@ export function resolveRandomConfig(options: RandomPasswordOptions): Result<Reso
   }
 
   if (categories.length === 0 && errors.length === 0) {
-    errors.push(t('random.noCategory'));
+    const emptyCustom = options.useCustomAlphabet && customRaw.length === 0;
+    errors.push(t(emptyCustom ? 'random.customEmpty' : 'random.noCategory'));
   }
 
   const totalMin = Object.entries(mins).reduce(

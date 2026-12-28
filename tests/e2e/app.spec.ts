@@ -159,6 +159,12 @@ test('shows the character pool actually used', async ({ page }) => {
 
   // The custom alphabet adds characters in its own category.
   await page.getByLabel('Ajouter un alphabet personnalisé').check();
+  // While it is still empty, it is ignored: the character set and the value are unchanged.
+  await expect(summary).toHaveText(
+    '83 caractères (25 minuscules · 26 majuscules · 10 chiffres · 22 spéciaux)',
+  );
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(secret(page)).not.toHaveAttribute('data-state', 'empty');
   await page.getByLabel('Alphabet personnalisé', { exact: true }).fill('éñb');
   await expect(summary).toHaveText(
     '85 caractères (25 minuscules · 26 majuscules · 10 chiffres · 22 spéciaux · 2 personnalisés)',

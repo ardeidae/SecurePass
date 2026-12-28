@@ -7,12 +7,14 @@ import {
   UPPERCASE,
   analyzeRandomConfig,
   countConstrained,
+  describeRandomPool,
   generateRandomPassword,
   sampleConstrained,
   type CharCategory,
 } from '../../src/core/password-generator';
 import { randomInt } from '../../src/core/crypto-random';
 import { binomial, log2BigInt } from '../../src/core/entropy';
+import { t } from '../../src/i18n';
 import type { RandomPasswordOptions } from '../../src/types/settings';
 import { chiSquareCritical, chiSquareUniform, tally } from './helpers/stats';
 
@@ -246,10 +248,19 @@ describe('generateRandomPassword — impossible configurations', () => {
     expect(errorsOf(opts({ symbolSet: '!\u200b' })).length).toBeGreaterThan(0);
   });
 
-  it('refuses an empty custom alphabet when enabled', () => {
-    expect(errorsOf(opts({ useCustomAlphabet: true, customAlphabet: '' })).length).toBeGreaterThan(
-      0,
-    );
+  it('ignores an empty custom alphabet when enabled', () => {
+    const withEmpty = opts({ useCustomAlphabet: true, customAlphabet: '' });
+    expect(errorsOf(withEmpty)).toEqual([]);
+    // The character set in use stays the one of the checked categories.
+    expect(describeRandomPool(withEmpty)).toEqual(describeRandomPool(opts({})));
+    expect(analyzeRandomConfig(withEmpty)).toEqual(analyzeRandomConfig(opts({})));
+  });
+
+  it('explains an empty custom alphabet when it is the only source of characters', () => {
+    expect(errorsOf(opts({ ...none, useCustomAlphabet: true, customAlphabet: '' }))).toEqual([
+      t('random.customEmpty'),
+    ]);
+    expect(errorsOf(opts({ ...none }))).toEqual([t('random.noCategory')]);
   });
 
   it('refuses negative or fractional minimums', () => {

@@ -272,7 +272,8 @@ export const fr = {
   'random.tooManyExcluded': 'Trop de caractères à exclure.',
   'random.categoryEmpty': (p: { label: string }) =>
     `${p.label} : aucun caractère disponible après les exclusions.`,
-  'random.customEmpty': 'Alphabet personnalisé : le champ est vide.',
+  'random.customEmpty':
+    'Alphabet personnalisé vide : remplissez-le ou cochez au moins une catégorie de caractères.',
   'random.customUseless':
     "Alphabet personnalisé : tous ses caractères sont déjà inclus ou exclus, il n'ajoute rien.",
   'random.noCategory': 'Sélectionnez au moins une catégorie de caractères.',

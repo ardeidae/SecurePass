@@ -255,7 +255,8 @@ export const en: Catalogue = {
     `${p.label}: a minimum of ${p.min} is requested but the category is disabled.`,
   'random.tooManyExcluded': 'Too many characters to exclude.',
   'random.categoryEmpty': (p) => `${p.label}: no character left after exclusions.`,
-  'random.customEmpty': 'Custom alphabet: the field is empty.',
+  'random.customEmpty':
+    'Empty custom alphabet: fill it in or select at least one character category.',
   'random.customUseless':
     'Custom alphabet: all its characters are already included or excluded, it adds nothing.',
   'random.noCategory': 'Select at least one character category.',
