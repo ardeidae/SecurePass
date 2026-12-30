@@ -64,7 +64,7 @@
 }
 
 /* Small screens: the language selector shows the code of the current language (FR, EN). */
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .locale-picker .icon {
     display: none;
   }
@@ -75,7 +75,7 @@
 }
 
 /* Very small screens: the logo alone identifies the application (the link keeps its label). */
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .brand-name {
     position: absolute;
     width: 1px;
